@@ -26,6 +26,12 @@ export LUMIO_S3_ENDPOINT_URL="https://lumidata.eu"
 export LUMIO_AWS_ACCESS_KEY_ID="<ADD YOUR ACCESS KEY>"
 export LUMIO_AWS_SECRET_ACCESS_KEY="<ADD YOUR SECRET ACCESS KEY>"
 
+echo "==== REMOTE JOB START ===="
+echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+echo "SLURM_SUBMIT_DIR: $SLURM_SUBMIT_DIR"
+
+echo "Running python script in LUMI compute node..."
+
 srun <path to your TRAINING SCRIPT directory>/detect-heatwaves-training.py \
   --input-bucket era5 \
   --input-key data.csv \
@@ -34,3 +40,10 @@ srun <path to your TRAINING SCRIPT directory>/detect-heatwaves-training.py \
   --local-output <path to your DATA directory>/labelled_data.csv \
   --epochs 50 \
   --batch-size 256
+
+EXIT_CODE=$?
+
+echo "Script exit code: $EXIT_CODE"
+echo "==== REMOTE JOB END ===="
+
+exit $EXIT_CODE
