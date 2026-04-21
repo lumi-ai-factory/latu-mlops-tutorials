@@ -23,6 +23,7 @@ from sklearn.preprocessing import MinMaxScaler
 # === Tracking & IO ===
 import mlflow
 import mlflow.pytorch
+from mlflow.models.signature import infer_signature
 
 import boto3
 from botocore.client import Config
@@ -38,8 +39,8 @@ def parse_args():
     parser.add_argument(
         "--input-bucket",
         type=str,
-        default=os.getenv("INPUT_BUCKET", "era5"),
-        help="S3 bucket for input data (default: from env INPUT_BUCKET or 'era5').",
+        default=os.getenv("INPUT_BUCKET", "data-files"),
+        help="S3 bucket for input data (default: from env INPUT_BUCKET or 'data-files').",
     )
     parser.add_argument(
         "--input-key",
@@ -253,7 +254,7 @@ def main():
         mlflow.log_param("batch_size", args.batch_size)
         mlflow.log_param("learning_rate", args.lr)
         mlflow.log_param("optimizer", "Adam")
-        mlflow.log_param("threshold_percentile", args.threshold_percentile)
+        mlflow.log_param("threshold_percentile", float(args.threshold_percentile))
         mlflow.log_param("features", args.features)
         mlflow.log_param("device", args.device)
         mlflow.log_param("seed", args.seed)
@@ -268,9 +269,9 @@ def main():
         )
         s3 = boto3.client(
             "s3",
-            endpoint_url=os.getenv("LUMIO_S3_ENDPOINT_URL"),
-            aws_access_key_id=os.getenv("LUMIO_AWS_ACCESS_KEY_ID"),
-            aws_secret_access_key=os.getenv("LUMIO_AWS_SECRET_ACCESS_KEY"),
+            endpoint_url=os.getenv("S3_ENDPOINT_URL"),
+            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
+            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
             config=config,
         )
 
@@ -292,7 +293,15 @@ def main():
 
         # 7. Save/log model and scaler
         mlflow.pytorch.save_model(model, "./model")
-        mlflow.pytorch.log_model(model, "model")
+        
+        model_signature = infer_signature(df[['max_temp', 'max_humidity', 'max_wind_speed']])
+        
+        mlflow.pytorch.log_model(
+                    model,
+                    "model",
+                    registered_model_name="ERA5-model",
+                    signature=model_signature,
+                )
 
         scaler_path = "./scaler.pkl"
         with open(scaler_path, "wb") as f:
@@ -303,6 +312,7 @@ def main():
         # 8. Upload to S3
         print("Pushing labelled dataset to LUMI-O...")
         s3.upload_file(args.local_output, args.input_bucket, args.output_key)
+        s3.upload_file(scaler_path, args.input_bucket, scaler_path)
         print("Labelled dataset pushed to LUMI‑O successfully")
 
 
