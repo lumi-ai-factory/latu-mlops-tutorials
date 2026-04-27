@@ -65,7 +65,7 @@ Before moving on with this guide you must create or obtain:
   - Tracking URL, (credentials) and artifact store keys
      
 - **Training and Slurm scripts**  
-  - For training: The heatwave detection script `heatwave_detection.py` is included in this repository
+  - For training: The training script `detect-heatwaves-training.py` is included in this repository
   - For Slurm: `slurm_script.sh` will be created in the `00-Initizing_notebook_environment.ipynb` notebook
 
 We will store these in a `.env` file and by calling that from notebooks we don't need to set up credentials in every notebook. Follow closely instructions in the `00_Initializing_notebook_environment.ipynb` notebook to set up your environment.
