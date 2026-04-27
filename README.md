@@ -4,18 +4,18 @@
 
 ### Learn to use MLOps components by creating end to end workflow via Kubeflow Notebook and Pipeline. 
 
-**Concrete steps to go through in example case:** Fetch and preprosess ERA5 climate data → move date into LUMI‑O object storage → Train Autoencoder to detect heatwave events in dataset and create labelled data from it..
+**Concrete steps to go through in example case:** Fetch and preprosess ERA5 climate data → push data into LUMI‑O object storage → send training file to LUMI via FirecREST → use LUMI to Train Autoencoder to detect heatwave events in dataset while tracking metrics and model to MLflow and push labelled dataset from it to LUMI-O.
+In the pipelines we go even further, we'll improve the detection by training XGBoost model from labelled dataset and use it to set up inference service for heatwave event detection.
 
-This notebook goes through introduction and initialization of the environment, so please study this through carefully before diving into the example directories!
+This README and the initialization notebook `00_Initializing_notebook_environment.ipynb` goes through introduction and initialization of the environment, so please study these through carefully before diving into the example directories!
 
-- The end‑to‑end workflow:  
-  **ERA5 collection → preprocessing → push to LUMI‑O via FirecREST → run heatwave detection on Slurm → write `.csv` results.**
 - What tokens and credentials you need to create.
 - How to generate a `.env` file with environment variables and a `slurm_script.sh` for your FirecREST‑based LUMI job.
 
-Course is divided into three sections under own directories. 
-`100_Notebook_ERA5_example`goes through the above mentioned workflow using Jupyter notebook. Second section `200_Advanced_ERA5_example`introduces more advanced features like custom trainer to run training in LUMI using Kubeflow Trainer runtime. It includes various inference options and guides you through how to move workflow from individual notebooks into Kubeflow pipeline.
-Third section is a bit of sidestep from Kubeflow and is about using our own Aitta inference service for various use-cases.
+Course is divided into four sections under own directories. 
+`100_Notebook_ERA5_example`goes through the above mentioned workflow using Jupyter notebook. Second section `200_Advanced_ERA5_example`introduces more advanced features like custom trainer to run training in LUMI using Kubeflow Trainer runtime. It includes various inference options and guides you through how to move workflow from individual notebooks into Kubeflow pipeline as well as collecting own ERA5 dataset from ECMWF.
+Third step `300_KFPipelines` introduces the beaf of this course: Kubeflow Pipelines. It packages the steps done with notebooks into Pipeline which will run whole pipeline step by step and which can be scheduled for example daily runs. There are several pipeline examples there from the simple example to more advanced set up with scaled tasks and updating model in KServe inference service after training. 
+Fourth section is a bit of sidestep from Kubeflow and is about using our own Aitta inference service for various use-cases.
 
 ```
 > ls kubeflow-instructions-notebooks
@@ -39,16 +39,13 @@ Third section is a bit of sidestep from Kubeflow and is about using our own Aitt
 ├── 400_Aitta-examples
 │   ├── 401_Aitta-Chat-completion.ipynb
 │   └── 402_Aitta-LangGraph-example.ipynb
-├── 00-Initizing-notebook-environment.ipynb
+├── 00_Initializing_notebook_environment.ipynb
 ├── LICENCE
 ├── README.md
 ````
 ## What you need to create (tokens / access)
 
 Before moving on with this guide you must create or obtain:
-
-- **ECMWF**  
-  - ERA5 API key + client ID/secret - Check cell below
 
 - **LUMI**  
   - User account on LUMI
@@ -62,7 +59,7 @@ Before moving on with this guide you must create or obtain:
   - Paths and LUMI project
 
 - **MLflow**  
-  - MLflow tracking server running in LUMI-K, or some accessible service
+  - MLflow tracking server running in LUMI-K, or some other accessible service
     - [MLflow installation to LUMI-K](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/tutorials/mlflow/)
   - LUMI-O (or other S3 compatible artifact store) configured
   - Tracking URL, (credentials) and artifact store keys
@@ -71,9 +68,9 @@ Before moving on with this guide you must create or obtain:
   - For training: The heatwave detection script `heatwave_detection.py` is included in this repository
   - For Slurm: `slurm_script.sh` will be created in the `00-Initizing_notebook_environment.ipynb` notebook
 
-We will store these in a `.env` file and by calling that from notebooks we don't need to set up credentials in every notebook. Follow closely instructions in the `00-Initizing_notebook_environment.ipynb` notebook to set up your environment.
+We will store these in a `.env` file and by calling that from notebooks we don't need to set up credentials in every notebook. Follow closely instructions in the `00_Initializing_notebook_environment.ipynb` notebook to set up your environment.
 
 For Advanced examples we need to move from these env vars to LUMI-K and set up keys in Secret objects. That is instructed in detail in the `200_Advanced_ERA5_example` directory.
 
 ## Ready?
-If you have all the mentioned tokens and systems configured, you can move on to [Initialize the notebook environment](./00-Initizing_notebook_environment.ipynb)
+If you have all the mentioned tokens and systems configured, you can move on to [Initialize the notebook environment](./00_Initializing_notebook_environment.ipynb)
