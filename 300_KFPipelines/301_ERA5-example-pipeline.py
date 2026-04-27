@@ -3,11 +3,11 @@
 # NOTE! This pipeline expects you have run Notebook examples from `100_Notebook_ERA5_example` to create and push the necessary SLURM script and training script to LUMI-O, and that you have the necessary secrets set up for LUMI-O, Firecrest and MLflow created by instructions in the README.md of `200_Advanced_ERA5_example` directory.
 # NOTE! First step before running: alter the filenames in the pipeline-section at the bottom of the file to match the actual files you have in your LUMI-O bucket. The example assumes you have `slurm_script.sh` and `detect-heatwaves-training.py` in your bucket, but if you have different names, change those here.
 
-# To run this pipeline, save it as 01_ERA5-example-pipeline.py, compile it to a YAML file, and then upload it to your Kubeflow Pipelines UI.
+# To run this pipeline, save it as 301_ERA5-example-pipeline.py, compile it to a YAML file, and then upload it to your Kubeflow Pipelines UI.
 # Example usage:
-# 1. Save this code to 01_ERA5-example-pipeline.py
-# 2. Compile the pipeline by running: python 01_ERA5-example-pipeline.py
-# 3. Upload era5_example_pipeline.yaml to Kubeflow Pipelines and run it
+# 1. Save this code to 301_ERA5-example-pipeline.py
+# 2. Compile the pipeline by running: python 301_ERA5-example-pipeline.py
+# 3. Upload 301_ERA5-example-pipeline.yaml to Kubeflow Pipelines and run it
 
 # This example collects only a small subset of ERA5 data (January 2025) to keep the runtime short for demonstration purposes. 
 # This example uses Custom remote Trainer to run the training job on LUMI.
@@ -350,4 +350,4 @@ def era5_pipeline():
 
 if __name__ == "__main__":
     # Compile the pipeline into a YAML file
-    compiler.Compiler().compile(era5_pipeline, '01_ERA5-example-pipeline.yaml')
+    compiler.Compiler().compile(era5_pipeline, '301_ERA5-example-pipeline.yaml')

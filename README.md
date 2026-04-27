@@ -27,11 +27,18 @@ Third section is a bit of sidestep from Kubeflow and is about using our own Aitt
 │   ├── detect-heatwaves-training.py
 │   └── slurm_script.sh
 ├── 200_Advanced_ERA5_example
-│   ├── 201_ERA5-Training-in-LUMI-via-Kubeflow-trainer.ipynb
-│   └── 202_ERA5-MLflow-one-time-inference.ipynb
-├── 300_Aitta-examples
-│   ├── 201_Aitta-Chat-completion.ipynb
-│   └── 202_Aitta-LangGraph-example.ipynb
+│   ├── WIP: 201_ERA5-Training-in-LUMI-via-Kubeflow-trainer.ipynb
+│   ├── WIP: 202_ERA5-MLflow-one-time-inference.ipynb
+│   ├── CDS_API_licences_to_approve.png
+│   └── README.md
+├── 300 KFPipelines
+│   ├── 301_ERA5-example-pipeline
+│   ├── 302_ERA5-advanced-example-pipeline.py
+│   ├── RATIONALE.md
+│   └── README.md
+├── 400_Aitta-examples
+│   ├── 401_Aitta-Chat-completion.ipynb
+│   └── 402_Aitta-LangGraph-example.ipynb
 ├── 00-Initizing-notebook-environment.ipynb
 ├── LICENCE
 ├── README.md
@@ -67,17 +74,6 @@ Before moving on with this guide you must create or obtain:
 We will store these in a `.env` file and by calling that from notebooks we don't need to set up credentials in every notebook. Follow closely instructions in the `00-Initizing_notebook_environment.ipynb` notebook to set up your environment.
 
 For Advanced examples we need to move from these env vars to LUMI-K and set up keys in Secret objects. That is instructed in detail in the `200_Advanced_ERA5_example` directory.
-
-### Create account to ECMWF
-
-Create account to [ECMWF](https://www.ecmwf.int/) site.
-Login and verify email, go to Your Profile and accept all the following licences
-
-![Image](CDS_API_licences_to_approve.png "Image")
- 
-Copy the CDS API access key from Your Profile -> API Key section to `CDSAPI_KEY` variable in the `00-Initizing_notebook_environment.ipynb` notebook.
-
-More instruction about managing with CDS API [can be found from here](https://confluence.ecmwf.int/display/CKB/How+to+download+ERA5#HowtodownloadERA5-4-DownloadERA5familydatathroughtheCDSAPI), but it's not needed for this example.
 
 ## Ready?
 If you have all the mentioned tokens and systems configured, you can move on to [Initialize the notebook environment](./00-Initizing_notebook_environment.ipynb)

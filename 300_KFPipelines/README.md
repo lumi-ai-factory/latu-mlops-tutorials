@@ -1,6 +1,7 @@
 # ERA5 Kubeflow Pipelines
 
 This repository contains multiple example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training machine learning models on the LUMI supercomputer.
+To see more detailed explanation of the pipeline, check `RATIONALE.md`
 
 ## 01 ERA5 Example Pipeline
 
