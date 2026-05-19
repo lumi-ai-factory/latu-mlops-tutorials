@@ -3,7 +3,7 @@
 This repository contains multiple example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training machine learning models on the LUMI supercomputer.
 To see more detailed explanation of the pipeline, check `RATIONALE.md`
 
-## 01 ERA5 Example Pipeline
+## 301 ERA5 Example Pipeline
 
 This is a basic example Kubeflow pipeline that demonstrates how to fetch pre-processed ERA5 data, process it, push it to LUMI-O, push training script into LUMI supercomputer, and train a model with LUMI while tracking to external MLflow Tracking Server.
 
@@ -77,9 +77,9 @@ The pipeline consists of the following components:
 - Ensure all required secrets are properly configured in your Kubeflow environment.
 - The pipeline includes resource requests/limits optimized for the demo workflow.
 
-## 02 ERA5 Advanced Example Pipeline
+## 302 ERA5 Advanced Example Pipeline
 
-This repository contains an example Kubeflow pipeline that demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training while tracking experiments with MLflow.
+This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training while tracking experiments with MLflow.
 
 ### Prerequisites
 
@@ -157,3 +157,11 @@ The pipeline consists of the following components:
 # WIP: 03 ERA5 Even More Advanced Pipeline
 
 Like previous pipelines this is training Autoencoder to detect heatwaves but instead of ending here, we would use this to create labelled dataset from the original for training 
+
+
+## 303 ERA5 full example pipeline
+
+This example uses much bigger dataset to simulate real world usecase. It uses data for whole year 2025 to run first the unsupervised detection of the heatwaves and to create labelled dataset for next part. Second part of the pipeline takes that labelled dataset and runs supervised training to train (hopefully) even better model.
+
+Because the data is much bigger, we need to implement PVC to store it in pre-processing phase. That is because KFPipelines cannot handle well the transfer of big dataset between pipeline tasks.
+Another detail worth noting is that for this we need to change the resource reservations for Slurm job by altering `slurm-script.sh`. We need to also define `client.wait_for_job_status(job_id, status={"Complete"}, timeout=7200)` longer timeout into `train_task` because the pipeline task will timeout after 10 min if the CustomTrainer hasn't completed by then.

@@ -27,8 +27,8 @@ Fourth section is a bit of sidestep from Kubeflow and is about using our own Ait
 │   ├── detect-heatwaves-training.py
 │   └── slurm_script.sh
 ├── 200_Advanced_ERA5_example
-│   ├── WIP: 201_ERA5-Training-in-LUMI-via-Kubeflow-trainer.ipynb
-│   ├── WIP: 202_ERA5-MLflow-one-time-inference.ipynb
+│   ├── 201_ERA5-Training-in-LUMI-via-Kubeflow-trainer.ipynb
+│   ├── 202_ERA5-MLflow-one-time-inference.ipynb
 │   ├── CDS_API_licences_to_approve.png
 │   └── README.md
 ├── 300 KFPipelines
@@ -61,6 +61,8 @@ Before moving on with this guide you must create or obtain:
 - **MLflow**  
   - MLflow tracking server running in LUMI-K, or some other accessible service
     - [MLflow installation to LUMI-K](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/tutorials/mlflow/)
+      - **NOTE!** You must configure LUMI-O (or other S3 compatible artifact store) for artifact store, since the artifact store doesn't work in template with default settings.
+      - **NOTE!** YOU must create bucket for MLflow (will be done in notebooks 102 and add your LUMI-O credentials to slurm script and .env in notebook 00.
   - LUMI-O (or other S3 compatible artifact store) configured
   - Tracking URL, (credentials) and artifact store keys
      
