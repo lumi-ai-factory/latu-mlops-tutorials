@@ -77,7 +77,7 @@ For Advanced examples we need to move from these env vars to LUMI-K and set up k
 ## Ready?
 If you have all the mentioned tokens and systems configured, you can move on to **Kubeflow Dashboard**. 
 First open `Projects -> + New Project` and create project for your Kubeflow work. Select suitable project from `Group` dropdown.
-Next open `Kubeflow Dashboard -> Notebooks -> + New Notebook` Give name to your notebook instance and select JupyterLab. For the resources I'd recommend 2cpu and 8gigs of RAM. No need to touch anyting else.
+Next open `Kubeflow Dashboard -> Notebooks -> + New Notebook` Give name to your notebook instance and select JupyterLab. For the resources I'd recommend 2cpu, 8gigs of RAM and 15gigs of storage. No need to touch anyting else.
 
 
 When notebook server is created and ready, click `CONNECT` to open your JupyterLab. 
