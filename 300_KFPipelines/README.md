@@ -16,11 +16,10 @@ Before running this pipeline, ensure the following prerequisites are met:
 2. **Secrets Setup**: Set up the required secrets for:
    - LUMI-O (S3-compatible object storage)
    - FirecREST (for LUMI supercomputer access)
-   - MLflow (for experiment tracking)
 
    Refer to the instructions in the README.md of the `200_Advanced_ERA5_example` directory for setting up these secrets.
 
-3. **File Names and URIs**: Update the filenames and S3 URIs in the pipeline definition (at the bottom of `01_ERA5-example-pipeline.py`) to match the actual files you have in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names. Also update the SLURM script S3 URI.
+3. **File Names and URIs**: Update the filenames and S3 URIs in the pipeline definition (at the bottom of `301_ERA5-example-pipeline.py`) to match the actual files you have in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names. Also update the SLURM script S3 URI.
 
 ### Pipeline Components
 
@@ -64,9 +63,9 @@ The pipeline consists of the following components:
 
 2. **Compile to YAML**:
    ```bash
-   python 01_ERA5-example-pipeline.py
+   python 301_ERA5-example-pipeline.py
    ```
-   This generates `01_ERA5-example-pipeline.yaml`
+   This generates `301_ERA5-example-pipeline.yaml`
 
 3. **Upload to Kubeflow**: Upload the generated YAML file to your Kubeflow Pipelines UI and execute the pipeline
 
@@ -91,11 +90,10 @@ Before running this pipeline, ensure the following prerequisites are met:
    - CDSAPI (for ERA5 data access)
    - LUMI-O (S3-compatible object storage)
    - FirecREST (for LUMI supercomputer access)
-   - MLflow (for experiment tracking)
 
    Refer to the instructions in the README.md of the `200_Advanced_ERA5_example` directory for setting up these secrets.
 
-3. **File Names**: Update the filenames in the pipeline definition (at the bottom of `02_ERA5-advanced-example-pipeline.py`) to match the actual files in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names.
+3. **File Names**: Update the filenames in the pipeline definition (at the bottom of `302_ERA5-advanced-example-pipeline.py`) to match the actual files in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names.
 
 ### Pipeline Components
 
@@ -137,13 +135,13 @@ The pipeline consists of the following components:
 
 ### How to Run the Pipeline
 
-1. **Save the Pipeline**: Ensure the pipeline code is saved as `02_ERA5-advanced-example-pipeline.py`
+1. **Save the Pipeline**: Ensure the pipeline code is saved as `302_ERA5-advanced-example-pipeline.py`
 
 2. **Compile to YAML**:
    ```bash
    python 02_ERA5-advanced-example-pipeline.py
    ```
-   This generates `02_ERA5-advanced-example-pipeline.yaml`
+   This generates `302_ERA5-advanced-example-pipeline.yaml`
 
 3. **Upload to Kubeflow**: Upload the generated YAML file to your Kubeflow Pipelines UI and execute the pipeline
 
@@ -154,12 +152,10 @@ The pipeline consists of the following components:
 - Ensure all required secrets are properly configured in your LUMI-K Kubeflow namespace.
 - The pipeline includes resource requests/limits and caching options optimized for the demo workflow, if you change the dataset or training components, you might need to alter resource requests/limits.
 
-# WIP: 03 ERA5 Even More Advanced Pipeline
-
-Like previous pipelines this is training Autoencoder to detect heatwaves but instead of ending here, we would use this to create labelled dataset from the original for training 
-
 
 ## 303 ERA5 full example pipeline
+
+Like previous pipelines this is training Autoencoder to detect heatwaves but instead of ending here, we would use this to create labelled dataset from the original for training even better supervised XGBoost -model. That model we will deploy into KServe for inference.
 
 This example uses much bigger dataset to simulate real world usecase. It uses data for whole year 2025 to run first the unsupervised detection of the heatwaves and to create labelled dataset for next part. Second part of the pipeline takes that labelled dataset and runs supervised training to train (hopefully) even better model.
 
