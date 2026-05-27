@@ -59,7 +59,7 @@ The pipeline consists of the following components:
 
 ### How to Run the Pipeline
 
-1. **Save the Pipeline**: Ensure the pipeline code is saved as `01_ERA5-example-pipeline.py`
+1. **Save the Pipeline**: Ensure the pipeline code is saved as `301_ERA5-example-pipeline.py`
 
 2. **Compile to YAML**:
    ```bash
@@ -139,7 +139,7 @@ The pipeline consists of the following components:
 
 2. **Compile to YAML**:
    ```bash
-   python 02_ERA5-advanced-example-pipeline.py
+   python 302_ERA5-advanced-example-pipeline.py
    ```
    This generates `302_ERA5-advanced-example-pipeline.yaml`
 
@@ -161,3 +161,32 @@ This example uses much bigger dataset to simulate real world usecase. It uses da
 
 Because the data is much bigger, we need to implement PVC to store it in pre-processing phase. That is because KFPipelines cannot handle well the transfer of big dataset between pipeline tasks.
 Another detail worth noting is that for this we need to change the resource reservations for Slurm job by altering `slurm-script.sh`. We need to also define `client.wait_for_job_status(job_id, status={"Complete"}, timeout=7200)` longer timeout into `train_task` because the pipeline task will timeout after 10 min if the CustomTrainer hasn't completed by then.
+
+Replace following lines in `slurm-script.sh` with following details
+
+```
+#SBATCH --time=02:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=12
+#SBATCH --gpus-per-task=1
+#SBATCH --mem=48G
+#SBATCH --partition=dev-g
+```
+
+After the changes, use notebook `102_ERA5_LUMI-O_operations.ipynb` to push it into LUMI-O your training-files directory
+Edit `slurm_script_supervised.sh` from this directory to contain your credentials, filenames and paths.
+Push `slurm_script_supervised.sh` and `supervised-heatwave-detector.py` into same bucket as other slurm script and training file.
+
+### How to Run the Pipeline
+
+1. **Save the Pipeline**: Ensure the pipeline code is saved as `303_ERA5-full-example-pipeline.py`
+
+2. **Compile to YAML**:
+   ```bash
+   python 303_ERA5-full-example-pipeline.py
+   ```
+   This generates `303_ERA5-advanced-example-pipeline.yaml`
+
+3. **Upload to Kubeflow**: Upload the generated YAML file to your Kubeflow Pipelines UI
+4. **Create Run**: Press +Create Run button, select Experiment **AND** check pipeline variables to match your filenames, URL's and OpenShift namespace your Kubeflow is running! 
