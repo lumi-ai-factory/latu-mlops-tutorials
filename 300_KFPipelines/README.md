@@ -72,7 +72,7 @@ The pipeline consists of the following components:
 ### Notes
 
 - This example collects only a small subset of ERA5 data (January 2025) to keep the runtime short for demonstration purposes.
-- This example uses Kubeflow's Custom Remote Trainer to run the training job on LUMI.
+- This example uses Custom Trainer "remote" plugin developed by LUMI AI Factory to enable training jobs on LUMI instead of OpenShift.
 - Ensure all required secrets are properly configured in your Kubeflow environment.
 - The pipeline includes resource requests/limits optimized for the demo workflow.
 
