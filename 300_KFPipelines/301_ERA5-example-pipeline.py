@@ -122,125 +122,9 @@ def push_to_lumi_o(input_data: Input[Dataset], bucket: str, key: str):
 
 @component(
     base_image="python:3.9",
-    packages_to_install=["boto3<1.36.0"]
-)
-def pull_from_lumi_o(
-    file: str,
-    bucket: str,
-    output_data: Output[Dataset]
-    ):
-
-    import boto3
-    from botocore.client import Config
-    import os
-
-    print("Collecting " + file + " from the bucket: " + bucket)
-    endpoint = os.environ.get("endpoint")
-    aws_access_key_id = os.environ.get("aws_access_key_id")
-    aws_secret_access_key = os.environ.get("aws_secret_access_key")
-
-    s3 = boto3.client(
-        "s3",
-        endpoint_url=endpoint,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        config=Config(signature_version="s3v4"),
-    )
-    s3.download_file(bucket, file, output_data.path)
-
-
-@component(
-    base_image="python:3.9",
-    packages_to_install=["pyfirecrest", "boto3<1.36.0"]
-)
-def push_files_to_lumi(
-    input_training_script: Input[Dataset],
-    file_name: str,
-    remote_path: str
-    ):
-
-    import firecrest as fc
-    import os, logging
-
-    # Set up env vars
-    token = os.environ.get("token")
-    firecrest_url = os.environ.get("firecrest_url")
-    machine = os.environ.get("machine")
-    account = os.environ.get("account")
-
-    # Set up logging
-    logging.basicConfig(
-        level=logging.WARNING,
-        format="%(levelname)s:%(name)s:%(message)s",
-    )
-    logging.getLogger("firecrest").setLevel(logging.INFO)
-
-    # Authentication
-    class StaticTokenAuth:
-        def __init__(self, token: str):
-            self._token = token
-
-        def get_access_token(self) -> str:
-            # Could also refresh from env/file here, but we did it already above
-            return self._token
-
-    auth = StaticTokenAuth(token)
-    client = fc.v2.Firecrest(
-        firecrest_url=firecrest_url,
-        authorization=auth,
-        verify=True,
-    )
-    
-
-    # Get the actual path string from the Dataset artifact
-    input_training_script = input_training_script.path + "/" + file_name
-    files_to_upload = [input_training_script]
-
-    # To upload file
-    for file_path in files_to_upload:
-        filename = os.path.basename(file_path)
-        directory_path = os.path.dirname(file_path)
-        print(f"File_path: {file_path}")
-        print(f"Filename: {filename}")
-        print(f"Directoryname: {directory_path}")
-        print(f"Remote path: {remote_path}")
-
-        print(f"Uploadataan: {filename}") 
-        
-        try:
-            client.upload(
-                system_name=machine,
-                local_file=directory_path,
-                directory=remote_path,
-                filename=filename,
-                account=account,
-                blocking=True
-            )
-            print(f"✓ Uploaded {filename} to {remote_path} on {machine}")
-        except fc.FirecrestException as e:
-            print(f"✗ FirecREST failed {filename}: {e}")
-            print(f"Responses: {[r.status_code for r in e.responses]}")
-        except FileNotFoundError:
-            print(f"✗ Local file missing: {filename}")
-        except Exception as e:
-            print(f"✗ Unexpected: {filename} -> {e}")
-
-    # we need to give execution permissions to it after upload, otherwise SLURM will not execute it
-    full_remote_file_path = f"{remote_path}{filename}"
-    client.chmod(
-        system_name=machine,
-        path=full_remote_file_path,
-        mode="760"
-    )
-    
-    files = client.list_files(machine, remote_path)
-    print(files)
-
-@component(
-    base_image="python:3.9",
     packages_to_install=["kubeflow", "boto3<1.36.0"]
 )
-def train_model(slurm_script: str):
+def train_model(slurm_script: str, training_script: str):
 
     from kubeflow.trainer import TrainerClient, CustomTrainer
     from kubeflow.trainer.options import Annotations
@@ -269,7 +153,8 @@ def train_model(slurm_script: str):
         ),
         options=[
             Annotations({
-                "remote.trainer.kubeflow.org/slurm-uri": slurm_script
+                "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
+                "remote.trainer.kubeflow.org/script-uri": training_script
             })
         ],
     )
@@ -278,16 +163,13 @@ def train_model(slurm_script: str):
 
 @pipeline(
     name="era5-pipeline-firecrest",
-    description="Fetch ERA5 data, process, push to LUMI-O, pull for training, and train a model while tracking to MLflow."
+    description="Fetch ERA5 data, process, push to LUMI-O and train a model while tracking to MLflow."
 )
-def era5_pipeline():
+def era5_pipeline(data_url: str = "https://462001101.lumidata.eu/era5-public/era5_2025_m1_raw.csv"):
     data_bucket = "data-files"
-    training_files_bucket = "training-files"
     data_file = "data.csv"
     slurm_script = "<your S3 URI for the SLURM script>" # Example: "s3://training-files/slurm_script.sh"
-    training_script = "detect-heatwaves-training.py"
-    lumi_training_script_path = "/scratch/project_XXXXXXXX/pipeline_files/"
-    data_url = "https://462001101.lumidata.eu/era5-public/era5_2025_m1_raw.csv"
+    training_script = "<your S3 URI for the training script>" # Example: "s3://training-files/detect-heatwaves-training.py"
 
 
     fetch_task = fetch_era5_data(data_url=data_url)
@@ -304,7 +186,11 @@ def era5_pipeline():
     process_task.set_cpu_request("1")
     process_task.set_cpu_limit("2")
 
-    push_clean_task = push_to_lumi_o(input_data=process_task.outputs["output_data"], bucket=data_bucket, key=data_file).after(process_task)
+    push_clean_task = push_to_lumi_o(
+        input_data=process_task.outputs["output_data"], 
+        bucket=data_bucket, 
+        key=data_file
+    ).after(process_task)
     kubernetes.use_secret_as_env(
         push_clean_task,
         secret_name="aws-secret",
@@ -318,34 +204,10 @@ def era5_pipeline():
     push_clean_task.set_cpu_request("0.5")
     push_clean_task.set_cpu_limit("1")
 
-    pull_training_script_task = pull_from_lumi_o(file=training_script, bucket=training_files_bucket).after(process_task)
-    kubernetes.use_secret_as_env(
-        pull_training_script_task,
-        secret_name="aws-secret",
-        secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
-                           "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
-                           "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
-    )
-    pull_training_script_task.set_caching_options(True)
-
-    push_files_to_lumi_task = push_files_to_lumi(
-        input_training_script=pull_training_script_task.outputs["output_data"],
-        file_name=training_script,
-        remote_path=lumi_training_script_path
-        ).after(pull_training_script_task, process_task)
-    kubernetes.use_secret_as_env(
-        push_files_to_lumi_task,
-        secret_name="firecrest-secret",
-        secret_key_to_env={"FIRECREST_TOKEN": "token",
-                           "FIRECREST_URL": "firecrest_url",
-                           "FIRECREST_MACHINE": "machine",
-                           "FIRECREST_ACCOUNT": "account"}
-    )
-    push_files_to_lumi_task.set_caching_options(False)
-
     train_task = train_model(
-        slurm_script=slurm_script
-    ).after(push_files_to_lumi_task)
+        slurm_script=slurm_script,
+        training_script=training_script
+    ).after(push_clean_task)
     train_task.set_caching_options(False)
 
 if __name__ == "__main__":

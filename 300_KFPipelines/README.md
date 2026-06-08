@@ -5,7 +5,7 @@ To see more detailed explanation of the pipeline, check `RATIONALE.md`
 
 ## 301 ERA5 Example Pipeline
 
-This is a basic example Kubeflow pipeline that demonstrates how to fetch pre-processed ERA5 data, process it, push it to LUMI-O, push training script into LUMI supercomputer, and train a model with LUMI while tracking to external MLflow Tracking Server.
+This is a simple example Kubeflow pipeline that demonstrates how to fetch pre-processed ERA5 data, process it, push it to LUMI-O, and train a model with LUMI while tracking to external MLflow Tracking Server.
 
 ### Prerequisites
 
@@ -19,7 +19,7 @@ Before running this pipeline, ensure the following prerequisites are met:
 
    Refer to the instructions in the README.md of the `200_Advanced_ERA5_example` directory for setting up these secrets.
 
-3. **File Names and URIs**: Update the filenames and S3 URIs in the pipeline definition (at the bottom of `301_ERA5-example-pipeline.py`) to match the actual files you have in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names. Also update the SLURM script S3 URI.
+3. **File Names and URIs**: Update the filenames and S3 URIs in the pipeline definition (at the bottom of `301_ERA5-example-pipeline.py`) to match the actual files you have in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names. Also update the S3 URI for both files.
 
 ### Pipeline Components
 
@@ -43,16 +43,7 @@ The pipeline consists of the following components:
 - **Purpose**: Uploads processed data to LUMI-O object storage
 - **Storage**: S3-compatible bucket for data persistence
 
-#### 4. pull_from_lumi_o
-- **Purpose**: Downloads training scripts from LUMI-O
-- **Files**: Retrieves `detect-heatwaves-training.py`
-
-#### 5. push_files_to_lumi
-- **Purpose**: Transfers training script to LUMI supercomputer filesystem
-- **Method**: Uses FirecREST API for file upload
-- **Permissions**: Sets executable permissions (760) on uploaded scripts
-
-#### 6. train_model
+#### 4. train_model
 - **Purpose**: Submits and executes model training job on LUMI
 - **Execution**: Uses Kubeflow's Custom Remote Trainer to submit SLURM job via FirecREST
 - **Tracking**: Integrates with external MLflow server for experiment tracking
@@ -78,7 +69,8 @@ The pipeline consists of the following components:
 
 ## 302 ERA5 Advanced Example Pipeline
 
-This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training while tracking experiments with MLflow.
+This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training with FirecREST while tracking experiments with MLflow.
+The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of our remote trainer.
 
 ### Prerequisites
 
@@ -148,6 +140,7 @@ The pipeline consists of the following components:
 ### Notes
 
 - This example uses a small subset of ERA5 data (first 15 days of July-October 2025) to keep runtime short for demonstration. Modify the `fetch_era5_data` component to collect more data as needed.
+- If you want to try just FirecREST and not to create account for ECMWF, replace `fetch_era5_data` function from notebook 301 and use those raw data samples.
 - The pipeline uses plain FirecREST for job submission instead of the Custom Remote Trainer, to demonstrate FirecREST capabilities.
 - Ensure all required secrets are properly configured in your LUMI-K Kubeflow namespace.
 - The pipeline includes resource requests/limits and caching options optimized for the demo workflow, if you change the dataset or training components, you might need to alter resource requests/limits.
