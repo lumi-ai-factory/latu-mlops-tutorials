@@ -158,8 +158,8 @@ def train_model(slurm_script: str, training_script: str):
             })
         ],
     )
-    client.wait_for_job_status(job_id)
-    print(f"Rainerin training job finished: {job_id}")
+    client.wait_for_job_status(job_id, status={"Complete"}, timeout=3600)
+    print(f"Training job finished: {job_id}")
 
 @pipeline(
     name="era5-pipeline-firecrest",
