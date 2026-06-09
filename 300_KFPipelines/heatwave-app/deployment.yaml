@@ -1,0 +1,81 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: heatwave-inference-ui
+  namespace: <your heatwave-app namespace>
+  labels:
+    app: heatwave-inference-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: heatwave-inference-ui
+  template:
+    metadata:
+      labels:
+        app: heatwave-inference-ui
+    spec:
+      containers:
+        - name: heatwave-inference-ui
+          image: registry.apps.v1.lumi-k.eu/juha-heatwave-app/heatwave-app-is:latest  # ← replace if you build your own version of the app
+          ports:
+            - containerPort: 8080
+          env:
+            - name: KSERVE_HOST
+              value: "<your-kserve-host>"           # ← replace
+            - name: KSERVE_MODEL_NAME
+              value: "model"                        # ← replace if different
+            - name: THRESHOLD
+              value: "0.95"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: heatwave-inference-ui
+  namespace: <your heatwave-app namespace>
+spec:
+  selector:
+    app: heatwave-inference-ui
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: heatwave-inference-ui
+  namespace: <your heatwave-app namespace>
+spec:
+  to:
+    kind: Service
+    name: heatwave-inference-ui
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

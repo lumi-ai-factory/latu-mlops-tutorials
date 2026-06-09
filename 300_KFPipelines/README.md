@@ -184,6 +184,8 @@ After the changes, use notebook `102_ERA5_LUMI-O_operations.ipynb` to push it in
 Edit `slurm_script_supervised.sh` from this directory to contain your credentials, filenames and paths.
 Push `slurm_script_supervised.sh` and `supervised-heatwave-detector.py` into same bucket as other slurm script and training file.
 
+To verify deployment of the model, you can enter the heatwave-app directory and deploy my mock application to manually feed weather data for model to detect. More instructions in `heatwave-app/README.md`
+
 ### How to Run the Pipeline
 
 1. **Save the Pipeline**: Ensure the pipeline code is saved as `303_ERA5-full-example-pipeline.py`
