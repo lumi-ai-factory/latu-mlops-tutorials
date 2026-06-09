@@ -135,122 +135,6 @@ def push_to_lumi_o(bucket: str, key: str, in_path: str):
 
 @component(
     base_image="python:3.9",
-    packages_to_install=["boto3<1.36.0"]
-)
-def pull_from_lumi_o(
-    file: str,
-    bucket: str,
-    output_data: Output[Dataset]
-    ):
-
-    import boto3
-    from botocore.client import Config
-    import os
-
-    print("Collecting " + file + " from the bucket: " + bucket)
-    endpoint = os.environ.get("endpoint")
-    aws_access_key_id = os.environ.get("aws_access_key_id")
-    aws_secret_access_key = os.environ.get("aws_secret_access_key")
-
-    s3 = boto3.client(
-        "s3",
-        endpoint_url=endpoint,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        config=Config(signature_version="s3v4"),
-    )
-    s3.download_file(bucket, file, output_data.path)
-
-
-@component(
-    base_image="python:3.9",
-    packages_to_install=["pyfirecrest", "boto3<1.36.0"]
-)
-def push_files_to_lumi(
-    input_training_script: Input[Dataset],
-    file_name: str,
-    remote_path: str
-    ):
-
-    import firecrest as fc
-    import os, logging
-
-    # Set up env vars
-    token = os.environ.get("token")
-    firecrest_url = os.environ.get("firecrest_url")
-    machine = os.environ.get("machine")
-    account = os.environ.get("account")
-
-    # Set up logging
-    logging.basicConfig(
-        level=logging.WARNING,
-        format="%(levelname)s:%(name)s:%(message)s",
-    )
-    logging.getLogger("firecrest").setLevel(logging.INFO)
-
-    # Authentication
-    class StaticTokenAuth:
-        def __init__(self, token: str):
-            self._token = token
-
-        def get_access_token(self) -> str:
-            # Could also refresh from env/file here, but we did it already above
-            return self._token
-
-    auth = StaticTokenAuth(token)
-    client = fc.v2.Firecrest(
-        firecrest_url=firecrest_url,
-        authorization=auth,
-        verify=True,
-    )
-    
-
-    # Get the actual path string from the Dataset artifact
-    input_training_script = input_training_script.path + "/" + file_name
-    files_to_upload = [input_training_script]
-
-    # To upload file
-    for file_path in files_to_upload:
-        filename = os.path.basename(file_path)
-        directory_path = os.path.dirname(file_path)
-        print(f"File_path: {file_path}")
-        print(f"Filename: {filename}")
-        print(f"Directoryname: {directory_path}")
-        print(f"Remote path: {remote_path}")
-
-        print(f"Uploadataan: {filename}") 
-        
-        try:
-            client.upload(
-                system_name=machine,
-                local_file=directory_path,
-                directory=remote_path,
-                filename=filename,
-                account=account,
-                blocking=True
-            )
-            print(f"✓ Uploaded {filename} to {remote_path} on {machine}")
-        except fc.FirecrestException as e:
-            print(f"✗ FirecREST failed {filename}: {e}")
-            print(f"Responses: {[r.status_code for r in e.responses]}")
-        except FileNotFoundError:
-            print(f"✗ Local file missing: {filename}")
-        except Exception as e:
-            print(f"✗ Unexpected: {filename} -> {e}")
-
-    # we need to give execution permissions to it after upload, otherwise SLURM will not execute it
-    full_remote_file_path = f"{remote_path}{filename}"
-    client.chmod(
-        system_name=machine,
-        path=full_remote_file_path,
-        mode="760"
-    )
-    
-    files = client.list_files(machine, remote_path)
-    print(files)
-
-@component(
-    base_image="python:3.9",
     packages_to_install=["kubernetes"]
 )
 def ensure_pvc(
@@ -294,7 +178,7 @@ def ensure_pvc(
     base_image="python:3.9",
     packages_to_install=["kubeflow", "boto3<1.36.0"]
 )
-def train_model(slurm_script: str):
+def train_model(slurm_script: str, training_script: str):
 
     from kubeflow.trainer import TrainerClient, CustomTrainer
     from kubeflow.trainer.options import Annotations
@@ -322,12 +206,136 @@ def train_model(slurm_script: str):
         ),
         options=[
             Annotations({
-                "remote.trainer.kubeflow.org/slurm-uri": slurm_script
+                "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
+                "remote.trainer.kubeflow.org/script-uri": training_script
             })
         ],
     )
     client.wait_for_job_status(job_id, status={"Complete"}, timeout=7200)
-    print(f"Rainerin training job finished: {job_id}")
+    print(f"Training job finished: {job_id}")
+
+@component(
+    base_image="python:3.10",
+    packages_to_install=["mlflow", "kubernetes"]
+)
+def deploy_to_kserve(
+    mlflow_tracking_uri: str,
+    mlflow_experiment_name: str,
+    mlflow_bucket: str,          # pass "mlflow-lumi-k" here
+    isvc_name: str,
+    namespace: str,
+    kserve_sa: str,
+    claim_name: str
+):
+    import mlflow
+    import os
+    from mlflow.tracking import MlflowClient
+
+    mlflow.set_tracking_uri(mlflow_tracking_uri)
+    mlflow.set_experiment(mlflow_experiment_name)
+
+    # Let's just check if there are env vars to authenticate tracking server
+    mlflow_user = os.environ["MLFLOW_TRACKING_USERNAME"]   # raises KeyError if missing
+    mlflow_pass = os.environ["MLFLOW_TRACKING_PASSWORD"]
+
+    client = MlflowClient()
+
+    experiment = client.get_experiment_by_name(mlflow_experiment_name)
+    if experiment is None:
+        raise ValueError(f"Experiment '{mlflow_experiment_name}' not found")
+
+    runs = client.search_runs(
+        experiment_ids=[experiment.experiment_id],
+        order_by=["start_time DESC"],
+        max_results=1,
+    )
+
+    if not runs:
+        raise ValueError(f"No runs found for experiment '{mlflow_experiment_name}'")
+
+    run_id = runs[0].info.run_id
+    print(f"Latest run ID: {run_id}")
+
+    run = client.get_run(run_id)
+
+    artifact_uri = run.info.artifact_uri  # mlflow-artifacts:/7/5e21.../artifacts
+    print(f"Artifact URI: {artifact_uri}")
+    
+    # Strip the mlflow-artifacts: scheme and construct real S3 URI
+    artifact_path = artifact_uri.replace("mlflow-artifacts:", "").lstrip("/")
+    model_uri = f"s3://{mlflow_bucket}/{artifact_path}/model"
+    print(f"Model URI: {model_uri}")
+
+    from kubernetes import client as k8s_client, config
+    import json
+
+    config.load_incluster_config()  # inside KFP pod
+
+    custom_api = k8s_client.CustomObjectsApi()
+
+
+
+    isvc_manifest = {
+        "apiVersion": "serving.kserve.io/v1beta1",
+        "kind": "InferenceService",
+        "metadata": {
+            "name": isvc_name, 
+            "namespace": namespace, 
+        },
+        "spec": {
+            "predictor": {
+                "labels": {
+                    "sidecar.istio.io/inject": "false"
+                },
+                "serviceAccountName": kserve_sa,
+                "model": {
+                    "protocolVersion": "v2",
+                    "modelFormat": {"name": "mlflow"},
+                    "storageUri": model_uri,
+                    "runtime": "kserve-mlserver",
+                    "resources": {
+                        "requests": {
+                            "memory": "2Gi",
+                            "cpu": "0.5"
+                        },
+                        "limits": {
+                            "memory": "4Gi",
+                            "cpu": "1"
+                        }
+                    },
+                    "volumes": [
+                        {
+                            "name": "mount-cache",
+                            "persistentVolumeClaim": {
+                                "claimName": claim_name
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+    }
+
+    group, version, plural = "serving.kserve.io", "v1beta1", "inferenceservices"
+
+    try:
+        # Try update first (patch existing)
+        custom_api.patch_namespaced_custom_object(
+            group=group, version=version, namespace=namespace,
+            plural=plural, name=isvc_name, body=isvc_manifest,
+        )
+        print(f"Updated InferenceService '{isvc_name}'")
+    except k8s_client.exceptions.ApiException as e:
+        if e.status == 404:
+            # Doesn't exist yet — create it
+            custom_api.create_namespaced_custom_object(
+                group=group, version=version, namespace=namespace,
+                plural=plural, body=isvc_manifest,
+            )
+            print(f"Created InferenceService '{isvc_name}'")
+        else:
+            raise
+        # To be continued: wait for the InferenceService to be ready here and as next step, run a test prediction against it to verify the deployment. This is left out for now for simplicity, but would be important in real production pipeline.
 
 @pipeline(
     name="era5-example-pipeline",
@@ -335,19 +343,23 @@ def train_model(slurm_script: str):
 )
 def era5_pipeline(
     data_url: str = "https://462001101.lumidata.eu/era5-public/era5_2025_raw.csv",
-    namespace: str = "<<YOUR KUBEFLOW NAMESPACE>>",
+    namespace: str = "<your Kubeflow namespace>",
     data_bucket: str = "data-files",
-    training_files_bucket: str = "training-files",
     data_file: str = "data.csv",
     slurm_script: str = "s3://training-files/slurm_script.sh",
-    training_script: str = "detect-heatwaves-training.py",
-    lumi_training_script_path: str = "/scratch/project_XXXXXX/pipeline_files/",
+    training_script: str = "s3://training-files/detect-heatwaves-training.py",
     slurm_script_supervised: str = "s3://training-files/slurm_script_supervised.sh",
-    training_script_supervised: str = "supervised-heatwave-detector.py",
+    training_script_supervised: str = "s3://training-files/supervised-heatwave-detector.py",
+    mlflow_tracking_uri: str = "<your-mlflow-tracking-server-uri>",
+    mlflow_experiment_name: str = "<your-mlflow-experiment-name>",
+    mlflow_bucket: str = "<your-mlflow-bucket>"
 ):
     pvc_name = "era5-data-pvc"
     raw_data_path = "/data/era5.csv"
     processed_data_path = "/data/processed.csv"
+    isvc_name = "model"
+    claim_name = "kserve-mount-cache"
+    kserve_sa = "kserve-sa"
 
     pvc_task = ensure_pvc(
         pvc_name=pvc_name,
@@ -393,70 +405,40 @@ def era5_pipeline(
         delete_task = DeletePVC(pvc_name=pvc_task.outputs["pvc_name"])
         delete_task.after(push_clean_task)
 
-    pull_training_script_task = pull_from_lumi_o(file=training_script, bucket=training_files_bucket).after(process_task)
-    kubernetes.use_secret_as_env(
-        pull_training_script_task,
-        secret_name="aws-secret",
-        secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
-                           "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
-                           "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
-    )
-    pull_training_script_task.set_caching_options(True)
-
-    push_files_to_lumi_task = push_files_to_lumi(
-        input_training_script=pull_training_script_task.outputs["output_data"],
-        file_name=training_script,
-        remote_path=lumi_training_script_path
-        ).after(pull_training_script_task, process_task)
-    kubernetes.use_secret_as_env(
-        push_files_to_lumi_task,
-        secret_name="firecrest-secret",
-        secret_key_to_env={"FIRECREST_TOKEN": "token",
-                           "FIRECREST_URL": "firecrest_url",
-                           "FIRECREST_MACHINE": "machine",
-                           "FIRECREST_ACCOUNT": "account"}
-    )
-    push_files_to_lumi_task.set_caching_options(False)
-
     train_task = train_model(
-        slurm_script=slurm_script
-    ).after(push_files_to_lumi_task)
+        slurm_script=slurm_script,
+        training_script=training_script
+    ).after(push_clean_task)
     train_task.set_caching_options(False)
 
     ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
     ### It is trained in LUMI supercomputer using Kubeflow Custom Remote Trainer like we did before. We are reusing the functions defined for the previous stage but use different parameters.
 
-    pull_training_script_task = pull_from_lumi_o(
-        file=training_script_supervised, 
-        bucket=training_files_bucket).after(train_task)
-    kubernetes.use_secret_as_env(
-        pull_training_script_task,
-        secret_name="aws-secret",
-        secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
-                           "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
-                           "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
-    )
-    pull_training_script_task.set_caching_options(True)
+    supervised_train_task = train_model(
+        slurm_script=slurm_script_supervised,
+        training_script=training_script_supervised
+    ).after(train_task)
+    supervised_train_task.set_caching_options(False)
 
-    push_files_to_lumi_task = push_files_to_lumi(
-        input_training_script=pull_training_script_task.outputs["output_data"],
-        file_name=training_script_supervised,
-        remote_path=lumi_training_script_path
-        ).after(pull_training_script_task)
-    kubernetes.use_secret_as_env(
-        push_files_to_lumi_task,
-        secret_name="firecrest-secret",
-        secret_key_to_env={"FIRECREST_TOKEN": "token",
-                           "FIRECREST_URL": "firecrest_url",
-                           "FIRECREST_MACHINE": "machine",
-                           "FIRECREST_ACCOUNT": "account"}
-    )
-    push_files_to_lumi_task.set_caching_options(False)
+    ### Below is the third step: deploy supervised model into KServe. 
+    ### The deployment component fetches the latest run from MLflow Tracking Server, extracts the S3 URI for the tracked model, and creates or updates a KServe InferenceService with that model.
 
-    train_task = train_model(
-        slurm_script=slurm_script_supervised
-    ).after(push_files_to_lumi_task)
-    train_task.set_caching_options(False)
+    deploy_task = deploy_to_kserve(
+        mlflow_tracking_uri=mlflow_tracking_uri,
+        mlflow_experiment_name=mlflow_experiment_name,
+        mlflow_bucket=mlflow_bucket,
+        isvc_name=isvc_name,
+        namespace=namespace,
+        kserve_sa=kserve_sa,
+        claim_name=claim_name
+    ).after(supervised_train_task)
+    kubernetes.use_secret_as_env(
+        deploy_task,
+        secret_name="mlflow-secret",
+        secret_key_to_env={"MLFLOW_TRACKING_USERNAME": "MLFLOW_TRACKING_USERNAME", 
+                           "MLFLOW_TRACKING_PASSWORD": "MLFLOW_TRACKING_PASSWORD"}
+    )
+    deploy_task.set_caching_options(False)
 
 if __name__ == "__main__":
     # Compile the pipeline into a YAML file

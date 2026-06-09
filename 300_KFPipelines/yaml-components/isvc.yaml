@@ -1,0 +1,27 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: model
+  namespace: <your Kubeflow namespace>
+spec:
+  predictor:
+    labels:
+      sidecar.istio.io/inject: "false"
+    serviceAccountName: kserve-sa
+    model:
+      protocolVersion: v2
+      modelFormat:
+        name: mlflow
+      storageUri: <your S3 url for tracked model> # like: s3://<your-mlflow-bucket>/<your-experiment-id>/<your-mlflow-run-id>/artifacts/model
+      runtime: kserve-mlserver
+      resources:
+        requests:
+          memory: 2Gi
+          cpu: 0.5
+        limits:
+          memory: 4Gi
+          cpu: 1
+    volumes:
+      - name: mount-cache
+        persistentVolumeClaim:
+          claimName: kserve-mount-cache

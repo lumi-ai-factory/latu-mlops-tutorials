@@ -1,0 +1,78 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mlflow-secret  # Name of the secret
+  namespace: <your Kubeflow namespace>  # Replace with your Kubeflow namespace
+type: Opaque
+stringData: # Add your Tracking server URL and artifact store keys
+  MLFLOW_TRACKING_URI: "<your MLflow tracking server>" 
+  MLFLOW_TRACKING_USERNAME: "<your MLflow tracking server username>"
+  MLFLOW_TRACKING_PASSWORD: "<your MLflow tracking server> password>"
+  MLFLOW_S3_ENDPOINT_URL: "https://lumidata.eu"
+  AWS_ACCESS_KEY_ID: <your LUMI-O key>
+  AWS_SECRET_ACCESS_KEY: <your LUMI-O secret key>
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kserve-inferenceservice-editor
+  namespace: <your Kubeflow namespace>
+rules:
+  - apiGroups: ["serving.kserve.io"]
+    resources: ["inferenceservices"]
+    verbs: ["get", "create", "patch", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kserve-inferenceservice-editor-binding
+  namespace: <your Kubeflow namespace>
+subjects:
+  - kind: ServiceAccount
+    name: default-editor
+    namespace: <your Kubeflow namespace>
+roleRef:
+  kind: Role
+  name: kserve-inferenceservice-editor
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s3creds
+  namespace: <your Kubeflow namespace>
+  annotations:
+    serving.kserve.io/s3-endpoint: https://lumidata.eu
+    serving.kserve.io/s3-usehttps: "1"
+    serving.kserve.io/s3-region: eu-north-1
+    serving.kserve.io/s3-useanoncredential: "false"
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: <your LUMI-O key>
+  AWS_SECRET_ACCESS_KEY: <your LUMI-O secret key>
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kserve-sa
+  namespace: <your Kubeflow namespace>
+secrets:
+  - name: s3creds
+
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: kserve-mount-cache
+  namespace: <your Kubeflow namespace>
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 1Gi

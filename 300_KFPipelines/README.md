@@ -150,10 +150,23 @@ The pipeline consists of the following components:
 
 Like previous pipelines this is training Autoencoder to detect heatwaves but instead of ending here, we would use this to create labelled dataset from the original for training even better supervised XGBoost -model. That model we will deploy into KServe for inference.
 
-This example uses much bigger dataset to simulate real world usecase. It uses data for whole year 2025 to run first the unsupervised detection of the heatwaves and to create labelled dataset for next part. Second part of the pipeline takes that labelled dataset and runs supervised training to train (hopefully) even better model.
+This example uses much bigger dataset to simulate real world usecase. It uses data for whole year 2025 to run first the unsupervised detection of the heatwaves and to create labelled dataset for next part. Second part of the pipeline takes that labelled dataset and runs supervised training to train (hopefully) even better model. Third part of the pipeline deploys the model from MLflow into KServe inference service to be used in applications.
 
 Because the data is much bigger, we need to implement PVC to store it in pre-processing phase. That is because KFPipelines cannot handle well the transfer of big dataset between pipeline tasks.
 Another detail worth noting is that for this we need to change the resource reservations for Slurm job by altering `slurm-script.sh`. We need to also define `client.wait_for_job_status(job_id, status={"Complete"}, timeout=7200)` longer timeout into `train_task` because the pipeline task will timeout after 10 min if the CustomTrainer hasn't completed by then.
+We have also changed pipeline variables from "hard coded" variables into "user defined" ones which can be altered on pipeline run phase.
+There are quite a few variables to fill for pipeline to complete.
+
+You need to `oc apply -f yaml-components/kserve-components.yaml` in order pipeline to complete. If you have your supervised model already tracked into MLflow, you can add it's S3 url into `isvc.yaml` and apply that manually. Othervise applying just `kserve-components.yaml` is enough.
+**Remember to modify relevant parts of the config before applying them!**
+
+```
+>ls 300_KFPipelines
+.
+├── yaml-components
+│   ├── isvc.yaml # no need to apply for 303_Pipeline
+│   ├── kserve-components.yaml # MUST BE applied for 303_Pipeline
+```
 
 Replace following lines in `slurm-script.sh` with following details
 
