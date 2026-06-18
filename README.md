@@ -63,6 +63,7 @@ Before moving on with this guide you must create or obtain:
     - [MLflow installation to LUMI-K](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/tutorials/mlflow/)
       - **NOTE!** You must configure LUMI-O (or other S3 compatible artifact store) for artifact store, since the artifact store doesn't work in template with default settings.
       - **NOTE!** YOU must create bucket for MLflow (will be done in notebooks 102 and add your LUMI-O credentials to slurm script and .env in notebook 00.
+      - With default settings MLflow comes with PostgreSQL database. That is good for testing but for the real use, consider configuring Pukki DBaaS (see note in Advanced notes section below)
   - LUMI-O (or other S3 compatible artifact store) configured
   - Tracking URL, (credentials) and artifact store keys
      
