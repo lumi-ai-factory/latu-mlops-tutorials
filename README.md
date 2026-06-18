@@ -86,3 +86,9 @@ When in JupyterLab, Launch New terminal and clone this repository
 `git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git` 
 
 Then proceed with [Initialize the notebook environment](./00_Initializing_notebook_environment.ipynb)
+
+## Advanced notes
+**MLflow + Pukki DBaaS** 
+
+IF you install MLflow into LUMI-K with instructions from [MLflow tutorial](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/tutorials/mlflow/) (and later if you use default MLflow with is installed with Kubeflow namespace) and want to build it as more production ready installation. You must consider using [Pukki DB](https://pukki.dbaas.csc.fi/) as a service instead of default postgress db. 
+When installing and configuring Pukki with [instructions from CSC Docs](https://docs.csc.fi/support/tutorials/pukki_data_migration/) you must notice that LUMI-K is using random IP:s instead of dedicated egress ip for external communication. Therefore [you must request dedicated egress ip](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/configuration/network/) for your namespace.
