@@ -1,7 +1,9 @@
 # ERA5 Kubeflow Pipelines
 
 This repository contains multiple example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training machine learning models on the LUMI supercomputer.
-To see more detailed explanation of the pipeline, check `RATIONALE.md`
+To see more detailed explanation of the architecture of the pipelines, check `RATIONALE.md`
+
+**Before running the pipelines!** Please note you have to use `30_LUMI-O_update-files.ipynb` notebook to push new Slurm scripts into LUMI-O for pipelines 301 and 303!
 
 ## 301 ERA5 Example Pipeline
 
