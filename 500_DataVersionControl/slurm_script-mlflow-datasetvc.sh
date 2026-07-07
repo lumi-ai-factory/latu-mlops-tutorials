@@ -32,7 +32,7 @@ echo "SLURM_SUBMIT_DIR: $SLURM_SUBMIT_DIR"
 
 echo "Running python script in LUMI compute node..."
 
-srun detect-heatwaves-training-mlflow-datasetvc.py \
+srun python3 ./detect-heatwaves-training-mlflow-datasetvc.py \
   --input-bucket <your DATA files bucket name> \
   --input-key data.csv \
   --output-key labelled_data.csv \
