@@ -43,7 +43,7 @@ Fourth section is a bit of sidestep from Kubeflow and is about using our own Ait
 ├── LICENCE
 ├── README.md
 ````
-## What you need to create (tokens / access)
+## Prerequisities (tokens / access)
 
 Before moving on with this guide you must create or obtain:
 
