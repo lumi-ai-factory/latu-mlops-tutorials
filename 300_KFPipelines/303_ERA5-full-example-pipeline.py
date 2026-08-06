@@ -347,10 +347,10 @@ def era5_pipeline(
     namespace: str = "<your Kubeflow namespace>",
     data_bucket: str = "data-files",
     data_file: str = "data.csv",
-    slurm_script: str = "s3://training-files/slurm_script.sh",
-    training_script: str = "s3://training-files/detect-heatwaves-training.py",
-    slurm_script_supervised: str = "s3://training-files/slurm_script_supervised.sh",
-    training_script_supervised: str = "s3://training-files/supervised-heatwave-detector.py",
+    slurm_script: str = "<your S3 URI for the SLURM script>", #"s3://training-files/slurm_script_step1_unsupervised.sh",
+    training_script: str = "<your S3 URI for the training script>", # Example: "s3://training-files/detect-heatwaves-training.py"
+    slurm_script_supervised: str = "<your S3 URI for the supervised SLURM script>", #"s3://training-files/slurm_script_step2_supervised.sh",
+    training_script_supervised: str = "<your S3 URI for the supervised training script>", # Example: "s3://training-files/supervised-heatwave-detector.py"
     mlflow_tracking_uri: str = "<your-mlflow-tracking-server-uri>",
     mlflow_experiment_name: str = "<your-mlflow-experiment-name>",
     mlflow_bucket: str = "<your-mlflow-bucket>"

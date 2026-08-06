@@ -168,7 +168,7 @@ def train_model(slurm_script: str, training_script: str):
 def era5_pipeline(data_url: str = "https://462001101.lumidata.eu/era5-public/era5_2025_m1_raw.csv"):
     data_bucket = "data-files"
     data_file = "data.csv"
-    slurm_script = "<your S3 URI for the SLURM script>" # Example: "s3://training-files/slurm_script.sh"
+    slurm_script = "<your S3 URI for the SLURM script>" # Example: "s3://training-files/slurm_script_step1_unsupervised.sh"
     training_script = "<your S3 URI for the training script>" # Example: "s3://training-files/detect-heatwaves-training.py"
 
 
