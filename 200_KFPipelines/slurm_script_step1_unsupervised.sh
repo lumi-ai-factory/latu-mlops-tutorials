@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=kf-era5-example
-#SBATCH --account=project_xxxxx
+#SBATCH --account=project_XXXXXXXXX # Change this
 #SBATCH --time=02:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -15,16 +15,9 @@ module purge
 module use /appl/local/csc/modulefiles/
 module load pytorch
 
-#MLflow tracking credentials
-export MLFLOW_TRACKING_URI="<ADD YOUR MLFLOW URI> "
-export MLFLOW_TRACKING_USERNAME="<ADD YOUR MLFLOW USERNAME>"
-export MLFLOW_TRACKING_PASSWORD="<ADD YOUR MLFLOW PASSWORD>"
-export MLFLOW_EXPERIMENT_NAME="STEP1_era5_heatwave_unsupervised"
-
-#LUMI-O IO credentials
-export S3_ENDPOINT_URL="https://lumidata.eu"
-export AWS_ACCESS_KEY_ID="<ADD YOUR ACCESS KEY>"
-export AWS_SECRET_ACCESS_KEY="<ADD YOUR SECRET ACCESS KEY>"
+# Set variables
+set -e 
+source .env
 
 echo "==== REMOTE JOB START ===="
 echo "SLURM_JOB_ID: $SLURM_JOB_ID"

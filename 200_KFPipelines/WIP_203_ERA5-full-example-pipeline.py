@@ -202,7 +202,7 @@ def train_model(slurm_script: str, training_script: str):
             func = lambda *args, **kwargs: None,  # The actual training logic is in the SLURM script and training script that are passed as parameters, so this function can be a no-op
             #func=train, # If you want to use the dummy train function defined above, you can uncomment this line and comment the previous one. In that case, you can drop the training script from LUMI-O and just have the training logic in this train() function, but for this example we want to demonstrate how to run existing training scripts in LUMI using Custom Remote Trainer, so we keep the training logic in the SLURM script and training script on LUMI-O and use a no-op function here.
             num_nodes=1,
-            resources_per_node={"cpu": 0.5,
+            resources_per_node={"cpu": 1,
                                 "memory": "1Gi"}
         ),
         options=[

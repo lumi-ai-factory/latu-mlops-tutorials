@@ -1,28 +1,29 @@
-# ERA5 Kubeflow Pipelines
+# 🌍 ERA5 Kubeflow Pipelines
 
-This repository contains multiple example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training machine learning models on the LUMI supercomputer.
-To see more detailed explanation of the architecture of the pipelines, check `RATIONALE.md`
+This repository contains three example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training ML models on the LUMI supercomputer.
+For a more detailed explanation of the architecture of the pipelines, check `RATIONALE.md`.
 
-**Before running the pipelines!** Please note you have to use `30_LUMI-O_update-files.ipynb` notebook to push new Slurm-scripts into LUMI-O for pipelines 301 and 303!
-Remember to update your variables and credentials into Slurm-scripts before pushing.
+## 🚀 Getting Started
 
-## 301 ERA5 Example Pipeline
+Before running the pipelines, make sure you have completed the following prerequisites.
+
+### 🔧 Prerequisites
+
+1. **Secrets Setup**:
+
+   Complete the `00_setup_env.ipynb` to make sure all access credentials have been configured.
+
+2. **Upload scripts to LUMI-O**:
+    - `100_Notebook_ERA5_example` to create and push the necessary SLURM and training scripts to LUMI-O.
+    - `200_LUMI-O_update-files.ipynb` to push new SLURM scripts into LUMI-O for pipelines 301 and 303.
+
+3. **LUMI-O buckets**:
+
+   Update the `training_bucket` and `data_bucket` variables in the pipeline definitions with the names of your LUMI-O buckets. The file names and S3 URIs are already configured in the example and do not need to be changed.
+
+## 📊 301 ERA5 Example Pipeline
 
 This is a simple example Kubeflow pipeline that demonstrates how to fetch pre-processed ERA5 data, process it, push it to LUMI-O, and train a model with LUMI while tracking to external MLflow Tracking Server.
-
-### Prerequisites
-
-Before running this pipeline, ensure the following prerequisites are met:
-
-1. **Completed Notebook Examples**: You must have run the notebook examples from the `100_Notebook_ERA5_example` directory to create and push the necessary SLURM script and training script to LUMI-O.
-
-2. **Secrets Setup**: Set up the required secrets for:
-   - LUMI-O (S3-compatible object storage)
-   - FirecREST (for LUMI supercomputer access)
-
-   Refer to the instructions in the README.md of the `200_Advanced_ERA5_example` directory for setting up these secrets.
-
-3. **File Names and URIs**: Update the filenames and S3 URIs in the pipeline definition (at the bottom of `301_ERA5-example-pipeline.py`) to match the actual files you have in your LUMI-O bucket. The example assumes `slurm_script.sh` and `detect-heatwaves-training.py`, but adjust if your files have different names. Also update the S3 URI for both files.
 
 ### Pipeline Components
 
@@ -70,7 +71,7 @@ The pipeline consists of the following components:
 - Ensure all required secrets are properly configured in your Kubeflow environment.
 - The pipeline includes resource requests/limits optimized for the demo workflow.
 
-## 302 ERA5 Advanced Example Pipeline
+## 🔥 202 ERA5 Advanced Pipeline
 
 This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training with FirecREST while tracking experiments with MLflow.
 The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of our remote trainer.
@@ -149,7 +150,7 @@ The pipeline consists of the following components:
 - The pipeline includes resource requests/limits and caching options optimized for the demo workflow, if you change the dataset or training components, you might need to alter resource requests/limits.
 
 
-## 303 ERA5 full example pipeline
+## 🤖 203 ERA5 Full Pipeline
 
 Like previous pipelines this is training Autoencoder to detect heatwaves but instead of ending here, we would use this to create labelled dataset from the original for training even better supervised XGBoost -model. That model we will deploy into KServe for inference.
 
