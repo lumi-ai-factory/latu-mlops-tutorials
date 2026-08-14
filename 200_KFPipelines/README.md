@@ -20,56 +20,43 @@ Before running the pipelines, make sure you have completed the following prerequ
 3. **LUMI-O buckets**:
 
    Update the `training_bucket` and `data_bucket` variables in the pipeline definitions with the names of your LUMI-O buckets. The file names and S3 URIs are already configured in the example and do not need to be changed.
+---
 
-## 📊 301 ERA5 Example Pipeline
+## 📊 201 ERA5 Example Pipeline
 
-This is a simple example Kubeflow pipeline that demonstrates how to fetch pre-processed ERA5 data, process it, push it to LUMI-O, and train a model with LUMI while tracking to external MLflow Tracking Server.
+A simple end-to-end example that:
 
-### Pipeline Components
+- 🌡️ Fetches and processes ERA5 data
+- 💾 Stores the processed data in LUMI-O
+- 🚀 Runs model training on LUMI using the KF Trainer remote plugin
+- 📈 Tracks the training with MLflow
 
-The pipeline consists of the following components:
+### 🔄 Workflow
 
-#### 1. fetch_era5_data
-- **Purpose**: Downloads ERA5 data from a provided URL
-- **Data Source**: CSV file containing ERA5 data for January 2025
-- **Output**: CSV file with raw ERA5 data
+`ERA5 → Preprocessing → LUMI-O → KF Trainer → LUMI → MLflow`
 
-#### 2. process_data
-- **Purpose**: Processes raw ERA5 data into daily aggregated features
-- **Processing Steps**:
-  - Convert temperatures from Kelvin to Celsius
-  - Calculate relative humidity from temperature and dewpoint
-  - Compute wind speed from u/v components
-  - Group by latitude/longitude and resample to daily maximum values
-- **Output**: CSV file with processed daily data
+### ▶️ Run the Pipeline
 
-#### 3. push_to_lumi_o
-- **Purpose**: Uploads processed data to LUMI-O object storage
-- **Storage**: S3-compatible bucket for data persistence
+1. **Compile** the pipeline:
 
-#### 4. train_model
-- **Purpose**: Submits and executes model training job on LUMI
-- **Execution**: Uses Kubeflow's Custom Remote Trainer to submit SLURM job via FirecREST
-- **Tracking**: Integrates with external MLflow server for experiment tracking
-
-### How to Run the Pipeline
-
-1. **Save the Pipeline**: Ensure the pipeline code is saved as `301_ERA5-example-pipeline.py`
-
-2. **Compile to YAML**:
    ```bash
-   python 301_ERA5-example-pipeline.py
+   python 201_ERA5-example-pipeline.py
    ```
    This generates `301_ERA5-example-pipeline.yaml`
 
-3. **Upload to Kubeflow**: Upload the generated YAML file to your Kubeflow Pipelines UI and execute the pipeline
+2. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run.
 
-### Notes
+3. **Observe** the progress in KF Pipelines UI.
 
-- This example collects only a small subset of ERA5 data (January 2025) to keep the runtime short for demonstration purposes.
-- This example uses Custom Trainer "remote" plugin developed by LUMI AI Factory to enable training jobs on LUMI instead of OpenShift.
-- Ensure all required secrets are properly configured in your Kubeflow environment.
-- The pipeline includes resource requests/limits optimized for the demo workflow.
+### 💡 Notes
+
+- Uses a small ERA5 dataset from January 2025 for demonstration.
+- Training is executed on LUMI through the KF Trainer remote plugin and FirecREST.
+- Required secrets must be configured before running the pipeline.
+- All configurations are already in place; users only need to update the relevant paths and project number.
+
+---
+# 🛠️ WORK IN PROGRESS AFTER THIS
 
 ## 🔥 202 ERA5 Advanced Pipeline
 
