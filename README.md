@@ -2,7 +2,7 @@
 
 This course introduces the MLOps environment provided by LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe. 
 
-The best part? You get all these tools and environments working together in one place, in a simple and practical way! ✅
+The best part? You get all these tools and environments working together in one place, in a simple and practical way! 
 
 ## 🎯 What You Will Learn
 
@@ -24,9 +24,13 @@ You will learn how to:
 
 The course is divided into six sections. We recommend going through them in order.
 
+Sections 1 and 2 give you the necessary tools to get started in our MLOps environment and create your own runs.
+
+The remaining sections provide more insight and practical examples.
+
 ### 📓 100 — Notebook-based workflow
 
-Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter notebooks.
+Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter Notebooks in Kubeflow UI.
 
 You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via Kubeflow Trainer remote plugin.
 
@@ -44,15 +48,17 @@ Explore CSC's Aitta inference services and use them for different AI and ML use 
 
 Learn how to version and manage datasets with DVC using LUMI-O as an S3-compatible storage backend.
 
+🚧🚧🚧 WiP:
+
 ### 🚀 500 — HEALTH-example
 
 Explore an MLOps workflow based on the HEALTH use case, utilizing CSC's Containerized Workflows on LUMI. 
 
-🚧 Work in Progress:
-
 ### 🔥 600 — Advanced ERA5
 
 Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset.
+
+🚧🚧🚧
 
 ## 🔧 Prerequisites
 Before starting the tutorials, make sure you have the following set up:
@@ -105,7 +111,7 @@ Open a new terminal and clone this repository:
 ```bash
 git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 ```
-**Note!** You might need to setuo your Github credentials before cloning. 
+**Note!** You might need to setup your Github credentials before cloning. 
 
 ### 4. Initialize the Environment
 
@@ -117,4 +123,4 @@ Follow the instructions to configure the credentials and environment variables n
 
 You can also use this notebook to update your FirecREST token when the 24-hour token expires.
 
-### 5. Start your engines and start learning! 🚀
+### 5. Fire up your engines and get learning! 🚀
