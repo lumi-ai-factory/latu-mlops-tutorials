@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=kf-era5-example
-#SBATCH --account=project_XXXXXXXXX # Change this
+#SBATCH --account=project_462001101 # Change this
 #SBATCH --time=00:15:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

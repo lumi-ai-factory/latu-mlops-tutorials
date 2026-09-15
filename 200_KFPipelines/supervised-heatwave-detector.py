@@ -200,7 +200,7 @@ def main():
     os.environ["MLFLOW_TRACKING_USERNAME"] = os.getenv("MLFLOW_TRACKING_USERNAME")
     os.environ["MLFLOW_TRACKING_PASSWORD"] = os.getenv("MLFLOW_TRACKING_PASSWORD")
     mlflow.set_tracking_uri(tracking_uri)
-    experiment_id = mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT_NAME"))
+    experiment_id = mlflow.set_experiment("era5_heatwave_example_supervised")
     print(f"MLflow Tracking server {tracking_uri} set up")
     print(f"Experiment ID: {experiment_id}")
 
@@ -217,7 +217,7 @@ def main():
 
         # S3 client
         config = Config(
-            signature_version="s3v4",
+            signature_version=os.getenv("AWS_S3_SIGNATURE_VERSION"),
             region_name="auto",
             request_checksum_calculation="when_required",
             response_checksum_validation="when_required",

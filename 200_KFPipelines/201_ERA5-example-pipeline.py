@@ -24,6 +24,13 @@
 from kfp import compiler
 from kfp.dsl import Input, Output, Dataset, component, pipeline
 
+from pathlib import Path
+import base64
+import sys
+
+repo_root = Path.cwd().parent
+sys.path.insert(0, str(repo_root))
+
 from utils.kfp import (
     attach_aws_secret,
     attach_firecrest_secret,
@@ -142,7 +149,7 @@ def push_to_lumi_o(input_data: Input[Dataset], bucket: str, key: str):
     endpoint = os.environ["S3_ENDPOINT_URL"]
     aws_access_key_id = os.environ["AWS_ACCESS_KEY_ID"]
     aws_secret_access_key = os.environ["AWS_SECRET_ACCESS_KEY"]
-    aws_config = aws["AWS_S3_SIGNATURE_VERSION"]
+    aws_config = os.environ["AWS_S3_SIGNATURE_VERSION"]
 
     if not os.path.exists(input_data.path):
         raise FileNotFoundError(f"File not found: {input_data.path}")
@@ -170,9 +177,6 @@ def train_model(slurm_script: str, training_script: str):
     from kubeflow.trainer.options import Annotations
 
     client = TrainerClient()
-
-    for runtime in client.list_runtimes():
-        print(" -", runtime.name)
 
     # The Trainer pod submits the SLURM job to LUMI via FirecREST.
     job_id = client.train(
