@@ -239,7 +239,7 @@ def main():
     args = parse_args()
     seed_everything(args.seed)
 
-    # 1. MLflow setup
+    # MLflow setup
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
     os.environ["MLFLOW_TRACKING_USERNAME"] = os.getenv("MLFLOW_TRACKING_USERNAME")
     os.environ["MLFLOW_TRACKING_PASSWORD"] = os.getenv("MLFLOW_TRACKING_PASSWORD")
@@ -259,7 +259,7 @@ def main():
         mlflow.log_param("device", args.device)
         mlflow.log_param("seed", args.seed)
 
-        # 2. S3 client
+        # S3 client
         config = Config(
             signature_version=os.getenv("AWS_S3_SIGNATURE_VERSION"),
             region_name="auto",
@@ -275,23 +275,23 @@ def main():
             config=config,
         )
 
-        # 3. Load data
+        # Load data
         df, feature_names = load_data(args, s3)
         mlflow.log_param("input_size", len(feature_names))
 
-        # 4. Build model and dataloader
+        # Build model and dataloader
         input_size = len(feature_names)
         model = Autoencoder(input_size=input_size).to(args.device)
         dataloader, X, scaler = build_dataloader(args, feature_names, df)
 
-        # 5. Train model
+        # Train model
         print("Model defined, moved to training...")
         train_model(args, model, dataloader, args.device)
 
-        # 6. Score anomalies and save
+        # Score anomalies and save
         df_with_labels = score_anomalies(args, model, X, args.device)
 
-        # 7. Save/log model and scaler
+        # Save/log model and scaler
         mlflow.pytorch.save_model(model, "./model")
         
         model_signature = infer_signature(df[['max_temp', 'max_humidity', 'max_wind_speed']])
@@ -309,7 +309,7 @@ def main():
         mlflow.log_artifact(scaler_path)
         print(f"Trained model and scaler saved and logged to MLflow (scaler: {scaler_path})")
 
-        # 8. Upload to S3
+        # Upload to S3
         print("Pushing labelled dataset to LUMI-O...")
         s3.upload_file(args.local_output, args.input_bucket, args.output_key)
         s3.upload_file(scaler_path, args.input_bucket, scaler_path)

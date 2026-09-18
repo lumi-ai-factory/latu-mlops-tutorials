@@ -1,25 +1,27 @@
-# Rationale for Heatwave Detection Workflow
+# 💡 Rationale for Heatwave Detection Workflow
 
 ## Overall Workflow Description
 
-The workflow for heatwave detection follows a multi-stage pipeline designed to collect, process, and analyze ERA5 meteorological data for identifying extreme weather events. It leverages Kubeflow Pipelines for orchestration, progressing from unsupervised anomaly detection to supervised classification for improved accuracy and inference efficiency.
+The workflow for heatwave detection follows a multi-stage pipeline designed to collect, process, and analyze ERA5 meteorological data for identifying extreme weather events. 
 
-### Phase 1: Data Collection and Preprocessing
+It leverages Kubeflow Pipelines for orchestration, progressing from unsupervised anomaly detection to supervised classification for improved accuracy and inference efficiency.
+
+### 📝 Phase 1: Data Collection and Preprocessing
 - **Data Fetching**: ERA5 data is downloaded from a public URL as a CSV file containing raw variables (temperature, dewpoint, wind components) across spatial locations and time.
 - **Preprocessing**: The data is aggregated to daily maximum values per location (latitude/longitude), computing derived features like temperature in Celsius, relative humidity, and wind speed. This results in a dataset with columns: `latitude`, `longitude`, `valid_time`, `max_temp`, `max_humidity`, `max_wind_speed`.
 - **Storage**: Processed data is pushed to LUMI-O object storage for access by training components.
 
-### Phase 2: Unsupervised Anomaly Detection (Autoencoder)
+### ⚙️ Phase 2: Unsupervised Anomaly Detection (Autoencoder)
 - **Model Training**: An autoencoder neural network is trained on the scaled features to learn normal patterns in the data.
 - **Anomaly Scoring**: Reconstruction errors (MSE) are computed for each sample. Samples above the 95th percentile are labeled as anomalies ("extreme_weather").
 - **Labelled Dataset Generation**: The original dataset is augmented with `anomaly_score` and `extreme_weather` columns, then saved back to object storage.
 
-### Phase 3: Supervised Classification (XGBoost)
+### 🦾 Phase 3: Supervised Classification (XGBoost)
 - **Model Training**: Using the pseudo-labels from Phase 2, an XGBoost classifier is trained to predict "extreme_weather" based on the same features.
 - **Evaluation**: Performance is assessed with metrics like precision, recall, and F1-score, focusing on anomaly detection accuracy.
 - **Model Logging**: Both models are logged to MLflow for tracking and versioning.
 
-### Phase 4: Inference with KServe
+### 🔎 Phase 4: Inference with KServe
 - **Model Serving**: The trained XGBoost model is deployed via KServe for real-time predictions on new ERA5 data.
 - **Integration**: Incoming data is preprocessed similarly, and the model outputs anomaly probabilities or binary classifications.
 - **Scalability**: KServe handles load balancing, auto-scaling, and monitoring for production use.
