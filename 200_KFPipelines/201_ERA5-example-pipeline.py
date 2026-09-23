@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 #
-# Example Kubeflow Pipeline demonstrating how to:
+# This example processes a small ERA5 dataset (January 2025) and demonstrates
+# a kubeflow Pipeline that runs training remotely on LUMI using the custom Trainer Remote runtime:
+#
 # 1. Fetch and preprocess ERA5 data.
 # 2. Upload the processed dataset to LUMI-O.
-# 3. Launch remote training on LUMI using the Kubeflow Remote Trainer
+# 3. Launch remote training on LUMI
 #    with tracking to an external MLflow server.
 #
 # Prerequisites:
@@ -12,13 +14,11 @@
 # - Update the S3 object names in the pipeline definition. No other changes to script are required.
 #
 # To run this pipeline:
-# 1. Save this file as `301_ERA5-example-pipeline.py`.
-# 2. Compile it by running `python3 301_ERA5-example-pipeline.py`.
-# 3. Upload the generated `301_ERA5-example-pipeline.yaml` to the Kubeflow Pipelines UI and start a run.
+# 1. Save this file as `201_ERA5-example-pipeline.py`.
+# 2. Compile it by running `python3 201_ERA5-example-pipeline.py`.
+# 3. Upload the generated YAML to the Kubeflow Pipelines UI and start a run.
 # 4. Observe the process in KFP UI.
 #
-# This example processes a small ERA5 dataset (January 2025) and demonstrates
-# remote training on LUMI using the Kubeflow Remote Trainer.
 
 
 from kfp import compiler

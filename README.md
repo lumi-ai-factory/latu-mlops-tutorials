@@ -1,8 +1,8 @@
 # 🛠️ LUMI AI Factory: Introduction to MLOps Environment
 
-This course introduces the MLOps environment provided by LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe. 
+This course introduces the MLOps environment provided by LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe.
 
-The best part? You get all these tools and environments working together in one place, in a simple and practical way! 
+The best part? You get all these tools and environments working together in one place, in a simple and practical way!
 
 ## 🎯 What You Will Learn
 
@@ -32,7 +32,7 @@ The remaining sections provide more insight and practical examples.
 
 Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter Notebooks in Kubeflow UI.
 
-You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via Kubeflow Trainer remote plugin.
+You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via the custom Kubeflow Trainer runtime `remote`.
 
 ### 🔄 200 — Kubeflow Pipelines
 
@@ -52,7 +52,7 @@ Learn how to version and manage datasets with DVC using LUMI-O as an S3-compatib
 
 ### 🚀 500 — HEALTH-example
 
-Explore an MLOps workflow based on the HEALTH use case, utilizing CSC's Containerized Workflows on LUMI. 
+Explore an MLOps workflow based on the HEALTH use case, utilizing CSC's Containerized Workflows on LUMI.
 
 ### 🔥 600 — Advanced ERA5
 
@@ -111,7 +111,7 @@ Open a new terminal and clone this repository:
 ```bash
 git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 ```
-**Note!** You might need to setup your Github credentials before cloning. 
+**Note!** You might need to setup your Github credentials before cloning.
 
 ### 4. Initialize the Environment
 
