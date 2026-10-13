@@ -966,7 +966,7 @@ def my_pipeline(
     )
     kubernetes.use_secret_as_env(
         prepare_cwf_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
@@ -979,7 +979,7 @@ def my_pipeline(
         ).after(prepare_cwf_task)
     kubernetes.use_secret_as_env(
         slurm_template_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={
             "S3_ENDPOINT_URL": "endpoint",
             "AWS_ACCESS_KEY_ID": "aws_access_key_id",
@@ -1046,7 +1046,7 @@ def my_pipeline(
         ).after(process_task)
         kubernetes.use_secret_as_env(
             s3_task,
-            secret_name="aws-secret",
+            secret_name="s3-secret",
             secret_key_to_env={
                 "S3_ENDPOINT_URL": "endpoint",
                 "AWS_ACCESS_KEY_ID": "aws_access_key_id",
@@ -1073,7 +1073,7 @@ def my_pipeline(
         ) #.after(push_files_to_lumi_task)
         kubernetes.use_secret_as_env(
             modified_slurm_task,
-            secret_name="aws-secret",
+            secret_name="s3-secret",
             secret_key_to_env={
                 "S3_ENDPOINT_URL": "endpoint",
                 "AWS_ACCESS_KEY_ID": "aws_access_key_id",
@@ -1145,7 +1145,7 @@ def my_pipeline(
     ).after(check_task)
     kubernetes.use_secret_as_env(
         push_augmented_data_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={
             "S3_ENDPOINT_URL": "endpoint",
             "AWS_ACCESS_KEY_ID": "aws_access_key_id",

@@ -347,7 +347,7 @@ def era5_pipeline():
     push_clean_task = push_to_lumi_o(input_data=process_task.outputs["output_data"], bucket=data_bucket, key=data_file).after(process_task)
     kubernetes.use_secret_as_env(
         push_clean_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
@@ -361,7 +361,7 @@ def era5_pipeline():
     pull_slurm_script_task = pull_from_lumi_o(file=slurm_script, bucket=training_files_bucket).after(process_task)
     kubernetes.use_secret_as_env(
         pull_slurm_script_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
@@ -371,7 +371,7 @@ def era5_pipeline():
     pull_training_script_task = pull_from_lumi_o(file=training_script, bucket=training_files_bucket).after(process_task)
     kubernetes.use_secret_as_env(
         pull_training_script_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}

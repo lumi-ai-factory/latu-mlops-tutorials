@@ -5,7 +5,7 @@ from kfp import kubernetes
 def attach_aws_secret(task):
     kubernetes.use_secret_as_env(
         task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={
             "S3_ENDPOINT_URL": "S3_ENDPOINT_URL",
             "AWS_ACCESS_KEY_ID": "AWS_ACCESS_KEY_ID",

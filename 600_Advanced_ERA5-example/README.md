@@ -11,7 +11,7 @@ FIRECREST_MACHINE: lumi
 FIRECREST_REMOTE_PATH: <path to your home or project scratch directory for SLURM OUTPUTS>
 FIRECREST_ACCOUNT: <your LUMI project as 'project_xxxxxxxxxx'>
 ```
-And aws-secret
+And s3-secret
 ```
 AWS_ACCESS_KEY_ID: 
 AWS_SECRET_ACCESS_KEY: 
@@ -19,7 +19,7 @@ S3_ENDPOINT_URL: https://lumidata.eu
 S3_REGION: lumi-prod
 ````
 
-Use OpenShift web console (LUMI-K Devel-5) to create Secrets under your kf- namespace Workloads -> Secrets to create firecrest-secret and aws-secret containing Key/Value Secrets mentioned above, or modify and `oc apply -f secrets.yaml` yaml-file in `yaml-components` directory if you prefer terminal usage. In that case, you have to have `oc` installed ([follow there instructions](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/getting-started/lumik_cli/)) and you have to be logged in into OpenShift. More info about OpenShift components and how to install them can be found from [docs.lumisupercomputer.eu](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/usage/kube_concepts/)
+Use OpenShift web console (LUMI-K Devel-5) to create Secrets under your kf- namespace Workloads -> Secrets to create firecrest-secret and s3-secret containing Key/Value Secrets mentioned above, or modify and `oc apply -f secrets.yaml` yaml-file in `yaml-components` directory if you prefer terminal usage. In that case, you have to have `oc` installed ([follow there instructions](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/getting-started/lumik_cli/)) and you have to be logged in into OpenShift. More info about OpenShift components and how to install them can be found from [docs.lumisupercomputer.eu](https://docs.lumi-supercomputer.eu/runjobs/lumi-k/usage/kube_concepts/)
 
 ### OPTIONAL and WIP: Create account to ECMWF (For upcoming 204 notebook)
 

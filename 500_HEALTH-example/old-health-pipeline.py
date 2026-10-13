@@ -320,7 +320,7 @@ def my_pipeline(
         ).after(c)  
         kubernetes.use_secret_as_env(
             push_data_task,
-            secret_name="aws-secret",
+            secret_name="s3-secret",
             secret_key_to_env={
                 "S3_ENDPOINT_URL": "endpoint",
                 "AWS_ACCESS_KEY_ID": "aws_access_key_id",
@@ -353,7 +353,7 @@ def my_pipeline(
         ).after(train_model_task)
         kubernetes.use_secret_as_env(
             pull_data_task,
-            secret_name="aws-secret",
+            secret_name="s3-secret",
             secret_key_to_env={
                 "S3_ENDPOINT_URL": "endpoint",
                 "AWS_ACCESS_KEY_ID": "aws_access_key_id",
@@ -398,7 +398,7 @@ def my_pipeline(
     ).after(check_task)  
     kubernetes.use_secret_as_env(
         push_augmented_data_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={
             "S3_ENDPOINT_URL": "endpoint",
             "AWS_ACCESS_KEY_ID": "aws_access_key_id",

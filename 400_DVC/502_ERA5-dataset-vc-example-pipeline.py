@@ -304,7 +304,7 @@ def era5_pipeline(
     )
     kubernetes.use_secret_as_env(
         vc_clean_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
@@ -329,7 +329,7 @@ def era5_pipeline(
     )
     kubernetes.use_secret_as_env(
         fetch_dataset_task,
-        secret_name="aws-secret",
+        secret_name="s3-secret",
         secret_key_to_env={"S3_ENDPOINT_URL": "endpoint", 
                            "AWS_ACCESS_KEY_ID": "aws_access_key_id", 
                            "AWS_SECRET_ACCESS_KEY": "aws_secret_access_key"}
