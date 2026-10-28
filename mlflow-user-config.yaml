@@ -48,23 +48,22 @@ mlflow:
   ingress:
     enabled: true
     hosts:
-      - host: mlflow-<project_number>.apps.lumi-k.eu
+      - host: mlflow-<some_name>.apps.lumi-k.eu
         paths:
           - path: /
             pathType: Prefix
   server:
     value_options:
-      allowed_hosts: "mlflow-<project_number>.apps.lumi-k.eu"
-      cors_allowed_origins: "mlflow-<project_number>.apps.lumi-k.eu"
+      allowed_hosts: "mlflow-<some_name>.apps.lumi-k.eu"
+      cors_allowed_origins: "http://mlflow-<some_name>.apps.lumi-k.eu"
+      workers: 2
     flag_options:
       - disable-workspaces
       - serve-artifacts
-    value_options:
-      workers: 2
 
   mlflow:
     defaultArtifactRoot: "mlflow-artifacts:/"
-    artifactsDestination: "s3://my-bucket/mlflow"
+    artifactsDestination: "s3://<my-mlflow-bucket>/mlflow"
     backendStoreUri: 'sqlite:////mlflow/mlflow.db'
 
   resources:
