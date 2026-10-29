@@ -6,9 +6,14 @@
 # ============================================================
 
 authentication:
-  enabled: false
+  enabled: true
+  # Password for the MLflow user "admin". Must be longer than 12 characters.
+  adminPassword: "<admin_password>"
 
 mlflow:
+  podAnnotations:
+    sidecar.istio.io/inject: "false"
+
   affinity:
     podAffinity:
       preferredDuringSchedulingIgnoredDuringExecution:
@@ -26,14 +31,37 @@ mlflow:
       value: 'true'
     - name: DO_NOT_TRACK
       value: 'true'
+    - name: MLFLOW_FLASK_SERVER_SECRET_KEY
+      valueFrom:
+        secretKeyRef:
+          name: mlflow-auth-secret
+          key: secret-key
+    - name: MLFLOW_AUTH_CONFIG_PATH
+      value: /etc/mlflow/auth/basic_auth.ini
+    # LUMI-O artifact store; keys are read from s3-secret created in 00_Setup_env.ipynb
     - name: MLFLOW_S3_ENDPOINT_URL
       value: "https://lumidata.eu"
     - name: AWS_DEFAULT_REGION
       value: "lumi-prod"
     - name: AWS_ACCESS_KEY_ID
-      value: "<your_S3_key>"
+      valueFrom:
+        secretKeyRef:
+          name: s3-secret
+          key: AWS_ACCESS_KEY_ID
     - name: AWS_SECRET_ACCESS_KEY
-      value: "<your_S3_secret_key>"
+      valueFrom:
+        secretKeyRef:
+          name: s3-secret
+          key: AWS_SECRET_ACCESS_KEY
+
+  extraVolumes:
+    - name: auth-config
+      secret:
+        secretName: mlflow-auth-config
+  extraVolumeMounts:
+    - name: auth-config
+      mountPath: /etc/mlflow/auth
+      readOnly: true
 
   garbageCollection:
     enabled: false
@@ -47,15 +75,20 @@ mlflow:
 
   ingress:
     enabled: true
+    annotations:
+      route.openshift.io/termination: edge
+      route.openshift.io/insecureEdgeTerminationPolicy: redirect
     hosts:
-      - host: mlflow-<some_name>.apps.lumi-k.eu
+      # Must be unique across all of LUMI-K
+      - host: mlflow-<unique_name>.apps.lumi-k.eu
         paths:
           - path: /
             pathType: Prefix
   server:
     value_options:
-      allowed_hosts: "mlflow-<some_name>.apps.lumi-k.eu"
-      cors_allowed_origins: "http://mlflow-<some_name>.apps.lumi-k.eu"
+      app_name: "basic-auth"
+      allowed_hosts: "mlflow-<unique_name>.apps.lumi-k.eu"
+      cors_allowed_origins: "https://mlflow-<unique_name>.apps.lumi-k.eu"
       workers: 2
     flag_options:
       - disable-workspaces
@@ -63,6 +96,7 @@ mlflow:
 
   mlflow:
     defaultArtifactRoot: "mlflow-artifacts:/"
+    # The bucket must already exist in LUMI-O
     artifactsDestination: "s3://<my-mlflow-bucket>/mlflow"
     backendStoreUri: 'sqlite:////mlflow/mlflow.db'
 
