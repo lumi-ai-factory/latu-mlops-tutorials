@@ -38,21 +38,15 @@ mlflow:
           key: secret-key
     - name: MLFLOW_AUTH_CONFIG_PATH
       value: /etc/mlflow/auth/basic_auth.ini
-    # LUMI-O artifact store; keys are read from s3-secret created in 00_Setup_env.ipynb
+    # LUMI-O artifact store
     - name: MLFLOW_S3_ENDPOINT_URL
       value: "https://lumidata.eu"
     - name: AWS_DEFAULT_REGION
       value: "lumi-prod"
     - name: AWS_ACCESS_KEY_ID
-      valueFrom:
-        secretKeyRef:
-          name: s3-secret
-          key: AWS_ACCESS_KEY_ID
+      value: "<your_S3_key>"
     - name: AWS_SECRET_ACCESS_KEY
-      valueFrom:
-        secretKeyRef:
-          name: s3-secret
-          key: AWS_SECRET_ACCESS_KEY
+      value: "<your_S3_secret_key>"
 
   extraVolumes:
     - name: auth-config
