@@ -82,7 +82,7 @@ An extended version of the previous ERA5 example that:
 
 ### ▶️ Run the Pipeline
 
-1. **Update** `training_bucket`, `data_bucket` and `mlflow_bucket` variables.
+1. **Update** `training_bucket` and `data_bucket` variables.
 
 2. **Compile** the pipeline:
 

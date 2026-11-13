@@ -37,7 +37,6 @@ sys.path.insert(0, str(repo_root))
 from utils.kfp import (
     attach_aws_secret,
     attach_firecrest_secret,
-    attach_mlflow_secret,
 )
 
 
@@ -244,7 +243,6 @@ def train_model(slurm_script: str, training_script: str):
     packages_to_install=["mlflow", "kubernetes"]
 )
 def deploy_to_kserve(
-    mlflow_bucket: str,        
     isvc_name: str,
     kserve_sa: str,
     claim_name: str
@@ -256,6 +254,21 @@ def deploy_to_kserve(
 
     from kubernetes import client as k8s_client
     from kubernetes import config
+
+    with open(
+        "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
+    ) as f:
+        namespace = f.read().strip()
+
+    config.load_incluster_config()
+
+    # Short-lived token for the project's MLflow
+    token_request = k8s_client.AuthenticationV1TokenRequest(
+        spec=k8s_client.V1TokenRequestSpec(audiences=["kubeflow-mlflow"], expiration_seconds=3600)
+    )
+    os.environ["MLFLOW_TRACKING_TOKEN"] = k8s_client.CoreV1Api().create_namespaced_service_account_token(
+        "mlflow-client", namespace, token_request
+    ).status.token
 
     mlflow_experiment_name = "era5_heatwave_example_supervised"
 
@@ -286,16 +299,10 @@ def deploy_to_kserve(
     print(f"Artifact URI: {artifact_uri}")
     
     # Strip the mlflow-artifacts: scheme and construct real S3 URI
+    # (MLflow stores the artifacts under s3://<MLflow bucket>/<namespace>/)
     artifact_path = artifact_uri.replace("mlflow-artifacts:", "").lstrip("/")
-    model_uri = f"s3://{mlflow_bucket}/{artifact_path}/model"
+    model_uri = f"s3://{os.environ['MLFLOW_BUCKET']}/{namespace}/{artifact_path}/model"
     print(f"Model URI: {model_uri}")
-
-    with open(
-        "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
-    ) as f:
-        namespace = f.read().strip()
-
-    config.load_incluster_config() 
 
     custom_api = k8s_client.CustomObjectsApi()
 
@@ -376,8 +383,7 @@ def era5_pipeline(
     # Update these bucket names to match your LUMI-O configuration.
     train_bucket = "<your-training-bucket-name>"
     data_bucket = "<your-data-bucket-name>"
-    mlflow_bucket = "<your-mlflow-bucket>"
-    
+
     data_file = "data.csv"
 
     slurm_script = (
@@ -449,8 +455,7 @@ def era5_pipeline(
 
     attach_aws_secret(train_task)
     attach_firecrest_secret(train_task)
-    attach_mlflow_secret(train_task)
-    
+
     train_task.set_caching_options(False)
 
     ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
@@ -463,22 +468,22 @@ def era5_pipeline(
 
     attach_aws_secret(supervised_train_task)
     attach_firecrest_secret(supervised_train_task)
-    attach_mlflow_secret(supervised_train_task)
-    
+
     supervised_train_task.set_caching_options(False)
 
     ### Below is the third step: deploy supervised model into KServe. 
     ### The deployment component fetches the latest run from MLflow Tracking Server, extracts the S3 URI for the tracked model, and creates or updates a KServe InferenceService with that model.
 
     deploy_task = deploy_to_kserve(
-        mlflow_bucket=mlflow_bucket,
         isvc_name=isvc_name,
         kserve_sa=kserve_sa,
         claim_name=claim_name
     ).after(supervised_train_task)
-    
-    attach_mlflow_secret(deploy_task)
-    
+
+    # The project's MLflow address and its LUMI-O bucket
+    kubernetes.use_config_map_as_env(deploy_task, "mlflow-client", {"MLFLOW_TRACKING_URI": "MLFLOW_TRACKING_URI"})
+    kubernetes.use_secret_as_env(deploy_task, "mlflow-server-secret", {"MLFLOW_BUCKET": "MLFLOW_BUCKET"})
+
     deploy_task.set_caching_options(False)
 
 if __name__ == "__main__":

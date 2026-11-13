@@ -28,15 +28,3 @@ def attach_firecrest_secret(task):
             "FIRECREST_ACCOUNT": "FIRECREST_ACCOUNT",
         },
     )
-
-
-def attach_mlflow_secret(task):
-    kubernetes.use_secret_as_env(
-        task,
-        secret_name="mlflow-secret",
-        secret_key_to_env={
-            "MLFLOW_TRACKING_URI": "MLFLOW_TRACKING_URI",
-            "MLFLOW_TRACKING_USERNAME": "MLFLOW_TRACKING_USERNAME",
-            "MLFLOW_TRACKING_PASSWORD": "MLFLOW_TRACKING_PASSWORD",
-        },
-    )

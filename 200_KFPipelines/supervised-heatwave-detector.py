@@ -197,8 +197,6 @@ def main():
 
     # MLflow setup
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
-    os.environ["MLFLOW_TRACKING_USERNAME"] = os.getenv("MLFLOW_TRACKING_USERNAME")
-    os.environ["MLFLOW_TRACKING_PASSWORD"] = os.getenv("MLFLOW_TRACKING_PASSWORD")
     mlflow.set_tracking_uri(tracking_uri)
     experiment_id = mlflow.set_experiment("era5_heatwave_example_supervised")
     print(f"MLflow Tracking server {tracking_uri} set up")

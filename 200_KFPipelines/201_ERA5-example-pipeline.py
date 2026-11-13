@@ -6,7 +6,7 @@
 # 1. Fetch and preprocess ERA5 data.
 # 2. Upload the processed dataset to LUMI-O.
 # 3. Launch remote training on LUMI
-#    with tracking to an external MLflow server.
+#    with tracking to the project's MLflow.
 #
 # Prerequisites:
 # - Configure Kubernetes Secrets using `00_setup_env.ipynb`.
@@ -34,7 +34,6 @@ sys.path.insert(0, str(repo_root))
 from utils.kfp import (
     attach_aws_secret,
     attach_firecrest_secret,
-    attach_mlflow_secret,
 )
 
 
@@ -270,7 +269,6 @@ def era5_pipeline(
 
     attach_aws_secret(train_task)
     attach_firecrest_secret(train_task)
-    attach_mlflow_secret(train_task)
 
     train_task.set_caching_options(False)
 
