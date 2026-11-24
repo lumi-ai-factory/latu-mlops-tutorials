@@ -69,9 +69,9 @@ Before starting the tutorials, make sure you have the following set up:
 - **FirecREST**:
   - [Access tokens for FirecREST](https://my.csc.fi/firecrest-token)
   - Tokens are currently valid for 24 hours and must be renewed manually after expiration.
-- **MLflow**: Each Kubeflow project has its own MLflow, available in the Kubeflow Dashboard under **MLflow**. It stores artifacts in LUMI-O with keys that one project member sets once in `00_Setup_env.ipynb`.
+- **MLflow**: Each Kubeflow project has its own MLflow, available in the Kubeflow Dashboard under **MLflow**. It stores artifacts in LUMI-O with keys that one project member sets once in `00_Project_setup.ipynb`.
 
-**Obtain and keep the required credentials for these services at hand.** You will enter them in the first notebook, `00_Setup_env.ipynb`, where the environment is configured for the rest of the tutorials.
+**Obtain and keep the required credentials for these services at hand.** You will enter them in the setup notebooks, `00_Project_setup.ipynb` (once per project) and `01_Credentials.ipynb`, where the environment is configured for the rest of the tutorials.
 
 ## 🚀 Ready to Start?
 
@@ -114,12 +114,11 @@ git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 
 ### 4. Initialize the Environment
 
-Open the initialization notebook:
+Run the setup notebooks:
 
-`00_Setup_env.ipynb`
+1. `00_Project_setup.ipynb`: one project member runs this once per Kubeflow project. It sets up the project's MLflow keys and KServe.
+2. `01_Credentials.ipynb`: every project member creates their own FirecREST and LUMI-O credentials (Secret `lumi-<you>`) for notebooks, pipelines and LUMI jobs.
 
-Follow the instructions to configure the credentials and environment variables needed for the tutorials.
-
-You can also use this notebook to update your FirecREST token when the 24-hour token expires.
+You can also use `01_Credentials.ipynb` to update your FirecREST token when the 24-hour token expires.
 
 ### 5. Fire up your engines and get learning! 🚀

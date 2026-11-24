@@ -13,18 +13,14 @@ Otherwise the pipelines are configured and ready to go.
 
 1. **Secrets Setup**:
 
-    Complete the `00_setup_env.ipynb` to make sure all access credentials have been configured.
+    Complete `00_Project_setup.ipynb` and `01_Credentials.ipynb` to make sure the project and all access credentials have been configured.
 
 2. **Upload scripts to LUMI-O**:
 
 - `100_Notebook_ERA5_example.ipynb` to create and push the necessary SLURM and training scripts to LUMI-O.
 - `200_LUMI-O_update-files.ipynb` to push new SLURM scripts into LUMI-O for pipelines 201 and 203.
 
-3. **Configure KServe**:
-
-- `200_setup-kserve.ipynb` to configure the required recources in KF namespace.
-
-4. **LUMI-O buckets**:
+3. **LUMI-O buckets**:
 
     Update the `training_bucket` and `data_bucket` variables in the pipeline definitions with the names of your LUMI-O buckets. Other variables, like file names and S3 URIs, are already configured in the example and do not need to be changed.
 
@@ -54,7 +50,7 @@ A simple end-to-end example that:
    ```
    to generate `201_ERA5-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token.
 
 4. **Observe** the progress in KF Pipelines UI.
 
@@ -91,7 +87,7 @@ An extended version of the previous ERA5 example that:
    ```
    to generate `202_ERA5-full-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token.
 
 4. **Observe** the progress in KF Pipelines UI.
 

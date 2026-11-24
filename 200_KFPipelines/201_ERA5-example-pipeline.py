@@ -9,7 +9,7 @@
 #    with tracking to the project's MLflow.
 #
 # Prerequisites:
-# - Configure Kubernetes Secrets using `00_setup_env.ipynb`.
+# - Configure Kubernetes Secrets using `01_Credentials.ipynb`.
 # - Complete the notebooks in `100_Notebook_ERA5_example` and `30_LUMI-O_update_files`.
 # - Update the S3 object names in the pipeline definition. No other changes to script are required.
 #
@@ -33,7 +33,6 @@ sys.path.insert(0, str(repo_root))
 
 from utils.kfp import (
     attach_aws_secret,
-    attach_firecrest_secret,
 )
 
 
@@ -171,7 +170,7 @@ def push_to_lumi_o(input_data: Input[Dataset], bucket: str, key: str):
     base_image="python:3.9",
     packages_to_install=["kubeflow", "boto3<1.36.0"],
 )
-def train_model(slurm_script: str, training_script: str):
+def train_model(slurm_script: str, training_script: str, credentials: str):
     from kubeflow.trainer import CustomTrainer, TrainerClient
     from kubeflow.trainer.options import Annotations
 
@@ -193,6 +192,8 @@ def train_model(slurm_script: str, training_script: str):
                 {
                     "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
                     "remote.trainer.kubeflow.org/script-uri": training_script,
+                    # Your credential Secret: the job runs on LUMI with your FirecREST token
+                    "remote.trainer.kubeflow.org/credentials": credentials,
                 }
             )
         ],
@@ -215,6 +216,7 @@ def train_model(slurm_script: str, training_script: str):
     ),
 )
 def era5_pipeline(
+    credentials: str,  # your credential Secret lumi-..., see 01_Credentials.ipynb
     data_url: str = (
         "https://462001101.lumidata.eu/era5-public/"
         "era5_2025_m1_raw.csv"
@@ -254,7 +256,7 @@ def era5_pipeline(
         key=data_file,
     ).after(process_task)
 
-    attach_aws_secret(push_clean_task)
+    attach_aws_secret(push_clean_task, credentials)
 
     push_clean_task.set_caching_options(False)
     push_clean_task.set_memory_request("2Gi")
@@ -265,10 +267,8 @@ def era5_pipeline(
     train_task = train_model(
         slurm_script=slurm_script,
         training_script=training_script,
+        credentials=credentials,
     ).after(push_clean_task)
-
-    attach_aws_secret(train_task)
-    attach_firecrest_secret(train_task)
 
     train_task.set_caching_options(False)
 
