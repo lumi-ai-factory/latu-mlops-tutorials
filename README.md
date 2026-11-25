@@ -95,9 +95,9 @@ Give your notebook a name and select **JupyterLab**.
 
 Recommended resources:
 
-- 2 CPUs
-- 8 GB RAM
-- 15 GB storage
+- **CPU:** 2
+- **Memory:** 8 Gi. Training runs on LUMI, so the notebook only needs memory for the data. Values above 13 Gi do not start (Kubeflow sets the limit to 1.2 × the request, and the maximum per container is 16 Gi).
+- **Workspace Volume → Size:** 20 Gi. The default 5 Gi is too small for the libraries.
 
 The other settings can be left at their defaults.
 
