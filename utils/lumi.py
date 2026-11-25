@@ -1,5 +1,7 @@
 # utils/lumi.py
 
+from pathlib import Path
+
 import firecrest as fc
 from kubernetes import client
 
@@ -35,15 +37,34 @@ def get_trainjob_annotations(trainjob_name: str) -> dict:
     return trainjob["metadata"].get("annotations", {})
 
 
-def print_slurm_logs(trainjob_name: str, num_lines: int | None = 100):
+def _print_log_tail(logs: dict[str, str], num_lines: int):
     """
-    Print the state and the output and error logs of the SLURM job behind
-    a TrainJob run with the Remote runtime. The logs are fetched from LUMI
-    via FirecREST.
+    Print the end of the fetched logs, to show at a glance why the job failed.
+
+    Args:
+        logs: Contents of the fetched log files, keyed by "out" and "err". A key is
+            missing if that file could not be read.
+        num_lines: Lines shown from the end of the logs.
+    """
+    labels = {"out": "OUTPUT", "err": "ERROR"}
+
+    # logs keeps the fetch order, so the error log comes last, next to where the reader looks first
+    for suffix, content in logs.items():
+        lines = content.rstrip().splitlines()[-num_lines:]
+        print(f"\n===== SLURM {labels[suffix]} LOG (.{suffix}), last {len(lines)} lines =====")
+        print("\n".join(lines) if lines else "(empty)")
+
+
+def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int = 20):
+    """
+    Fetch the output and error logs of the SLURM job behind a TrainJob run with
+    the Remote runtime from LUMI via FirecREST. Save them to output_dir and print
+    the job state and the end of the logs.
 
     Args:
         trainjob_name: TrainJob name, as returned by TrainerClient().train().
-        num_lines: Lines shown from the end of each log file. None shows the whole file.
+        output_dir: Directory for the log files. Defaults to the notebook's directory.
+        num_lines: Lines shown from the end of the logs.
     """
     annotations = get_trainjob_annotations(trainjob_name)
     slurm_job_id = annotations.get(JOB_ID_ANNOTATION)
@@ -79,18 +100,21 @@ def print_slurm_logs(trainjob_name: str, num_lines: int | None = 100):
     print(f"Reason:            {status.get('stateReason')}")
     print(f"Working directory: {job_dir}")
 
-    # File names must match the #SBATCH --output and --error lines in the SLURM script
-    log_files = {
-        "OUTPUT": f"{job_dir}/firecrest-{slurm_job_id}.out",
-        "ERROR": f"{job_dir}/firecrest-{slurm_job_id}.err",
-    }
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+    logs = {}
 
-    for label, log_path in log_files.items():
-        print(f"\n===== SLURM {label} LOG: {log_path} =====")
+    for suffix in ("out", "err"):
+        # File names must match the #SBATCH --output and --error lines in the SLURM script
+        file_name = f"firecrest-{slurm_job_id}.{suffix}"
         try:
-            if num_lines:
-                print(fc_client.tail(machine, log_path, num_lines=num_lines)["content"])
-            else:
-                print(fc_client.view(machine, log_path))
+            # view() returns files up to 5 MB
+            logs[suffix] = fc_client.view(machine, f"{job_dir}/{file_name}")
         except fc.FirecrestException as e:
-            print(f"Could not read the file: {e}")
+            print(f"Could not read {file_name}: {e}")
+            continue
+
+        local_path = Path(output_dir) / file_name
+        local_path.write_text(logs[suffix])
+        print(f"Saved {local_path}")
+
+    _print_log_tail(logs, num_lines)
