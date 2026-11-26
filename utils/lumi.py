@@ -12,12 +12,29 @@ JOB_ID_ANNOTATION = "remote.trainer.kubeflow.org/job-id"
 CREDENTIALS_ANNOTATION = "remote.trainer.kubeflow.org/credentials"
 
 
+CSC_TOKEN_URL = "https://user-auth.csc.fi/idp/profile/oidc/token"
+
+
 class StaticTokenAuth:
     def __init__(self, token: str):
         self._token = token
 
     def get_access_token(self) -> str:
         return self._token
+
+
+def firecrest_auth(secret: dict):
+    """
+    FirecREST authorization from a credential Secret, chosen like the Remote runtime does:
+    the robot account if the Secret has one, otherwise the personal FirecREST token.
+
+    Args:
+        secret: Contents of the credential Secret, from k8s.load_secret().
+    """
+    if secret.get("FIRECREST_CLIENT_ID") and secret.get("FIRECREST_CLIENT_SECRET"):
+        # Gets a new token whenever the old one is about to expire
+        return fc.ClientCredentialsAuth(secret["FIRECREST_CLIENT_ID"], secret["FIRECREST_CLIENT_SECRET"], CSC_TOKEN_URL)
+    return StaticTokenAuth(secret["FIRECREST_TOKEN"])
 
 
 def get_trainjob_annotations(trainjob_name: str) -> dict:
@@ -73,20 +90,22 @@ def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int =
         print("The job was never submitted to LUMI, so the reason for the failure is in the pod logs.")
         return
 
-    # The job and its log files belong to the owner of the FirecREST token the job ran with
+    # The job and its log files belong to the owner of the FirecREST credentials the job ran with
     secret_name = annotations[CREDENTIALS_ANNOTATION]
     secret = k8s.load_secret(secret_name)
     machine = secret["FIRECREST_MACHINE"]
 
+    auth = firecrest_auth(secret)
     fc_client = fc.v2.Firecrest(
         firecrest_url=secret["FIRECREST_URL"],
-        authorization=StaticTokenAuth(secret["FIRECREST_TOKEN"]),
+        authorization=auth,
     )
 
     try:
         job = fc_client.job_info(machine, slurm_job_id)[0]
     except fc.FirecrestException as e:
-        if e.responses and e.responses[-1].status_code == 401:
+        # A robot account gets new tokens itself, so only a personal token can expire
+        if isinstance(auth, StaticTokenAuth) and e.responses and e.responses[-1].status_code == 401:
             print(f"The FirecREST token in {secret_name} has expired. Update it in 01_Credentials.ipynb.")
             return
         raise

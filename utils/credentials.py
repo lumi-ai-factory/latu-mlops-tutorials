@@ -1,15 +1,19 @@
 # utils/credentials.py
 #
-# Your own LUMI credentials: FirecREST token and LUMI-O keys in the Secret lumi-<you>.
-# LUMI jobs run as the owner of the FirecREST token, so every job names the Secret it uses
+# LUMI credentials: FirecREST and LUMI-O keys in a credential Secret, either your own (lumi-<you>,
+# with your FirecREST token) or the project's robot account (lumi-robot).
+# LUMI jobs run as the owner of the FirecREST credentials, so every job names the Secret it uses
 # (annotation remote.trainer.kubeflow.org/credentials). There is no shared default.
 
 import os
 import re
+from getpass import getpass
 
 from kubernetes import client
 
 from utils import k8s
+
+ROBOT_SECRET = "lumi-robot"
 
 
 def secret_name() -> str:
@@ -37,20 +41,58 @@ def create(firecrest_token: str, lumi_project: str, remote_path: str, access_key
     k8s.create_secret(
         name,
         {
-            "FIRECREST_URL": "https://api.lumi.csc.fi/v1",
-            "FIRECREST_MACHINE": "lumi",
             "FIRECREST_TOKEN": firecrest_token,
-            "FIRECREST_ACCOUNT": lumi_project,
-            "FIRECREST_REMOTE_PATH": remote_path,
-            "S3_ENDPOINT_URL": "https://lumidata.eu",
-            "S3_REGION": "lumi-prod",
-            "AWS_ACCESS_KEY_ID": access_key,
-            "AWS_SECRET_ACCESS_KEY": secret_key,
-            "AWS_EC2_METADATA_DISABLED": "true",
-            "AWS_S3_SIGNATURE_VERSION": "s3v4",
+            **_lumi_keys(lumi_project, remote_path, access_key, secret_key),
         },
     )
     print(f"✓ {name} created")
+
+
+def create_robot(robot_id: str, lumi_project: str, remote_path: str, access_key: str):
+    """
+    Create the project's robot account Secret lumi-robot once. Asks for the robot account
+    password and the LUMI-O secret key, so they are not saved in the notebook.
+    """
+    if k8s.exists(k8s.v1.read_namespaced_secret, ROBOT_SECRET):
+        print(f"✓ {ROBOT_SECRET} already exists, skipping")
+        return
+
+    k8s.require_filled(
+        robot_id=robot_id,
+        lumi_project=lumi_project,
+        remote_path=remote_path,
+        access_key=access_key,
+    )
+    robot_password = getpass("Robot account password: ")
+    secret_key = getpass("LUMI-O secret key: ")
+    if not robot_password or not secret_key:
+        raise ValueError("The robot account password and the LUMI-O secret key are required.")
+
+    k8s.create_secret(
+        ROBOT_SECRET,
+        {
+            "FIRECREST_CLIENT_ID": robot_id,
+            "FIRECREST_CLIENT_SECRET": robot_password,
+            **_lumi_keys(lumi_project, remote_path, access_key, secret_key),
+        },
+    )
+    print(f"✓ {ROBOT_SECRET} created")
+
+
+def _lumi_keys(lumi_project: str, remote_path: str, access_key: str, secret_key: str) -> dict:
+    """The keys every credential Secret has besides its FirecREST credentials: LUMI project and LUMI-O."""
+    return {
+        "FIRECREST_URL": "https://api.lumi.csc.fi/v1",
+        "FIRECREST_MACHINE": "lumi",
+        "FIRECREST_ACCOUNT": lumi_project,
+        "FIRECREST_REMOTE_PATH": remote_path,
+        "S3_ENDPOINT_URL": "https://lumidata.eu",
+        "S3_REGION": "lumi-prod",
+        "AWS_ACCESS_KEY_ID": access_key,
+        "AWS_SECRET_ACCESS_KEY": secret_key,
+        "AWS_EC2_METADATA_DISABLED": "true",
+        "AWS_S3_SIGNATURE_VERSION": "s3v4",
+    }
 
 
 def update_token(firecrest_token: str):

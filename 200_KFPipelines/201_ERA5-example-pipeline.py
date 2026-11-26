@@ -192,7 +192,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str):
                 {
                     "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
                     "remote.trainer.kubeflow.org/script-uri": training_script,
-                    # Your credential Secret: the job runs on LUMI with your FirecREST token
+                    # The credential Secret: the job runs on LUMI as its owner (you, or the robot account)
                     "remote.trainer.kubeflow.org/credentials": credentials,
                 }
             )
@@ -216,7 +216,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str):
     ),
 )
 def era5_pipeline(
-    credentials: str,  # your credential Secret lumi-..., see 01_Credentials.ipynb
+    credentials: str,  # your credential Secret lumi-... (01_Credentials.ipynb), or lumi-robot
     data_url: str = (
         "https://462001101.lumidata.eu/era5-public/"
         "era5_2025_m1_raw.csv"
