@@ -50,7 +50,7 @@ A simple end-to-end example that:
    ```
    to generate `201_ERA5-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`. Set the run parameter `user` to your Kubeflow username, printed in `01_Credentials.ipynb`; it names your folder on LUMI, the same as in the notebooks.
 
 4. **Observe** the progress in KF Pipelines UI.
 
@@ -87,7 +87,7 @@ An extended version of the previous ERA5 example that:
    ```
    to generate `202_ERA5-full-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`. Set the run parameter `user` to your Kubeflow username, printed in `01_Credentials.ipynb`; it names your folder on LUMI, the same as in the notebooks.
 
 4. **Observe** the progress in KF Pipelines UI.
 

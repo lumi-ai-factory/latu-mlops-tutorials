@@ -4,6 +4,8 @@
 # with your FirecREST token) or the project's robot account (lumi-robot).
 # LUMI jobs run as the owner of the FirecREST credentials, so every job names the Secret it uses
 # (annotation remote.trainer.kubeflow.org/credentials). There is no shared default.
+# Every job also names its user (annotation remote.trainer.kubeflow.org/user, required with
+# lumi-robot), which names the job's folder on LUMI.
 
 import os
 import re
@@ -16,13 +18,17 @@ from utils import k8s
 ROBOT_SECRET = "lumi-robot"
 
 
-def secret_name() -> str:
-    """Your credential Secret, e.g. lumi-jane-doe-example-org, from the user who created this workspace."""
+def user() -> str:
+    """Your Kubeflow username: the user who created this workspace."""
     # NB_PREFIX is /workspace/connect/<namespace>/<workspace>/jupyterlab/
     workspace = os.environ["NB_PREFIX"].strip("/").split("/")[-2]
     ws = client.CustomObjectsApi().get_namespaced_custom_object("kubeflow.org", "v1beta1", k8s.namespace, "workspaces", workspace)
-    user = ws["metadata"]["annotations"]["workspaces.kubeflow.org/created-by"]
-    return ("lumi-" + re.sub(r"[^a-z0-9]+", "-", user.lower()).strip("-"))[:63].rstrip("-")
+    return ws["metadata"]["annotations"]["workspaces.kubeflow.org/created-by"]
+
+
+def secret_name() -> str:
+    """Your credential Secret, e.g. lumi-jdoe."""
+    return ("lumi-" + re.sub(r"[^a-z0-9]+", "-", user().lower()).strip("-"))[:63].rstrip("-")
 
 
 def create(firecrest_token: str, lumi_project: str, remote_path: str, access_key: str, secret_key: str):

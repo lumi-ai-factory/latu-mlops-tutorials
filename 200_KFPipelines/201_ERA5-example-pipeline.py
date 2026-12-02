@@ -170,7 +170,7 @@ def push_to_lumi_o(input_data: Input[Dataset], bucket: str, key: str):
     base_image="python:3.9",
     packages_to_install=["kubeflow", "boto3<1.36.0"],
 )
-def train_model(slurm_script: str, training_script: str, credentials: str):
+def train_model(slurm_script: str, training_script: str, credentials: str, user: str):
     from kubeflow.trainer import CustomTrainer, TrainerClient
     from kubeflow.trainer.options import Annotations
 
@@ -194,6 +194,8 @@ def train_model(slurm_script: str, training_script: str, credentials: str):
                     "remote.trainer.kubeflow.org/script-uri": training_script,
                     # The credential Secret: the job runs on LUMI as its owner (you, or the robot account)
                     "remote.trainer.kubeflow.org/credentials": credentials,
+                    # The user who starts the job: names the job's folder on LUMI
+                    "remote.trainer.kubeflow.org/user": user,
                 }
             )
         ],
@@ -217,6 +219,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str):
 )
 def era5_pipeline(
     credentials: str,  # your credential Secret lumi-... (01_Credentials.ipynb), or lumi-robot
+    user: str,  # your Kubeflow username, printed in 01_Credentials.ipynb
     data_url: str = (
         "https://462001101.lumidata.eu/era5-public/"
         "era5_2025_m1_raw.csv"
@@ -268,6 +271,7 @@ def era5_pipeline(
         slurm_script=slurm_script,
         training_script=training_script,
         credentials=credentials,
+        user=user,
     ).after(push_clean_task)
 
     train_task.set_caching_options(False)
