@@ -61,15 +61,17 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 🚧🚧🚧
 
 ## 🔧 Prerequisites
+
+**We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
+
 Before starting the tutorials, make sure you have the following set up:
 
 - **LUMI access**: A LUMI user account with access to a computing project.
 - **Object storage**: Access to LUMI-O or another S3-compatible object storage.
   - [Access tokens for LUMI-O](https://docs.lumi-supercomputer.eu/storage/lumio/auth-lumidata-eu/)
-- **FirecREST**:
-  - [Access tokens for FirecREST](https://my.csc.fi/firecrest-token)
-  - Tokens are currently valid for 24 hours and must be renewed manually after expiration.
-  - Optionally, a robot account for the project: LUMI jobs then run as the robot account and need no 24-hour token. Its username and password are set once in `00_Project_setup.ipynb`.
+- **FirecREST**, which submits the jobs to LUMI:
+  - **Robot account (recommended)**: [request a machine-to-machine robot account from CSC](https://docs.csc.fi/accounts/how-to-create-new-user-account/index.html#getting-a-machine-to-machine-robot-account) for your LUMI project. The FirecREST connection to LUMI needs both the robot account's **username and password**; CSC sends the password by SMS. The SSH keys mentioned on that page are not needed for FirecREST. One project member enters the username and password once in `00_Project_setup.ipynb`.
+  - **Without a robot account**: a personal [access token for FirecREST](https://my.csc.fi/firecrest-token). Tokens are valid for 24 hours and must be renewed manually. This is suitable for individual use or for testing.
 - **MLflow**: Each Kubeflow project has its own MLflow, available in the Kubeflow Dashboard under **MLflow**. It stores artifacts in LUMI-O with keys that one project member sets once in `00_Project_setup.ipynb`.
 
 **Obtain and keep the required credentials for these services at hand.** You will enter them in the setup notebooks, `00_Project_setup.ipynb` (once per project) and `01_Credentials.ipynb`, where the environment is configured for the rest of the tutorials.
@@ -117,7 +119,7 @@ git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 
 Run the setup notebooks:
 
-1. `00_Project_setup.ipynb`: one project member runs this once per Kubeflow project. It sets up the project's MLflow keys, KServe and, optionally, the project's robot account (Secret `lumi-robot`).
+1. `00_Project_setup.ipynb`: one project member runs this once per Kubeflow project. It sets up the project's MLflow keys, KServe and the recommended robot account (Secret `lumi-robot`).
 2. `01_Credentials.ipynb`: every project member creates their own FirecREST and LUMI-O credentials (Secret `lumi-<you>`) for notebooks, pipelines and LUMI jobs.
 
 You can also use `01_Credentials.ipynb` to update your FirecREST token when the 24-hour token expires.
