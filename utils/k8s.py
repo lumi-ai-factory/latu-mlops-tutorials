@@ -1,5 +1,6 @@
 # utils/k8s.py
 
+from getpass import getpass
 from pathlib import Path
 import base64
 from kubernetes import client, config
@@ -87,7 +88,7 @@ def require_filled(**values: str):
     Stop before anything is changed if a value is empty or still the notebook's placeholder.
 
     Args:
-        values: The values to check, by name, e.g. access_key="...".
+        values: The values to check, by name, e.g. lumi_o_access_key="...".
     """
     for name, value in values.items():
         if not value or not value.strip():
@@ -96,3 +97,16 @@ def require_filled(**values: str):
             raise ValueError(f"{name} is still the placeholder {value!r}. Replace it with your own value.")
         if value != value.strip():
             raise ValueError(f"{name} has spaces at the start or end. Copy it again without them.")
+
+
+def ask_secret(name: str) -> str:
+    """
+    Ask for a secret value when the cell runs, so it is not saved in the notebook.
+
+    Args:
+        name: What to ask for, e.g. "LUMI-O secret key".
+    """
+    value = getpass(f"{name}: ").strip()
+    if not value:
+        raise ValueError(f"{name} is empty.")
+    return value

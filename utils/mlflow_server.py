@@ -29,15 +29,19 @@ def _s3(access_key: str, secret_key: str):
     return boto3.client("s3", aws_access_key_id=access_key, aws_secret_access_key=secret_key, **LUMI_O)
 
 
-def create_secret(access_key: str, secret_key: str):
-    """Create the Secret once per project. Creates the bucket if needed, which also checks the keys."""
+def create_secret(lumi_o_access_key: str):
+    """
+    Create the Secret once per project. Asks for the LUMI-O secret key, so it is not saved in the
+    notebook. Creates the bucket if needed, which also checks the keys.
+    """
     if k8s.exists(k8s.v1.read_namespaced_secret, SECRET):
         print("✓ MLflow server secret already exists, skipping.")
         return
 
-    k8s.require_filled(access_key=access_key, secret_key=secret_key)
+    k8s.require_filled(lumi_o_access_key=lumi_o_access_key)
+    lumi_o_secret_key = k8s.ask_secret("LUMI-O secret key")
     bucket = bucket_name()
-    s3 = _s3(access_key, secret_key)
+    s3 = _s3(lumi_o_access_key, lumi_o_secret_key)
     try:
         s3.head_bucket(Bucket=bucket)
         print(f"✓ Bucket {bucket} already exists")
@@ -49,18 +53,22 @@ def create_secret(access_key: str, secret_key: str):
 
     k8s.create_secret(
         SECRET,
-        {"AWS_ACCESS_KEY_ID": access_key, "AWS_SECRET_ACCESS_KEY": secret_key, "MLFLOW_BUCKET": bucket},
+        {"AWS_ACCESS_KEY_ID": lumi_o_access_key, "AWS_SECRET_ACCESS_KEY": lumi_o_secret_key, "MLFLOW_BUCKET": bucket},
     )
     print("✓ MLflow server secret created")
 
 
-def renew_keys(access_key: str, secret_key: str):
-    """Replace the keys (e.g. before they expire), restart MLflow and update KServe's copy. The new keys are tested first."""
-    k8s.require_filled(access_key=access_key, secret_key=secret_key)
+def renew_keys(lumi_o_access_key: str):
+    """
+    Replace the keys (e.g. before they expire), restart MLflow and update KServe's copy. Asks for the
+    new LUMI-O secret key. The new keys are tested first.
+    """
+    k8s.require_filled(lumi_o_access_key=lumi_o_access_key)
+    lumi_o_secret_key = k8s.ask_secret("LUMI-O secret key")
     bucket = k8s.load_secret(SECRET)["MLFLOW_BUCKET"]
-    _s3(access_key, secret_key).head_bucket(Bucket=bucket)  # fails here if the keys cannot reach the bucket
+    _s3(lumi_o_access_key, lumi_o_secret_key).head_bucket(Bucket=bucket)  # fails here if the keys cannot reach the bucket
 
-    k8s.patch_secret(SECRET, {"AWS_ACCESS_KEY_ID": access_key, "AWS_SECRET_ACCESS_KEY": secret_key})
+    k8s.patch_secret(SECRET, {"AWS_ACCESS_KEY_ID": lumi_o_access_key, "AWS_SECRET_ACCESS_KEY": lumi_o_secret_key})
 
     # Same as "Restart rollout" in the web console
     restarted = {"kubectl.kubernetes.io/restartedAt": datetime.now(timezone.utc).isoformat()}
