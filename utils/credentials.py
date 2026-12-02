@@ -17,10 +17,11 @@ ROBOT_SECRET = "lumi-robot"
 
 
 def secret_name() -> str:
-    """Your credential Secret, e.g. lumi-jane-doe-example-org, from the user who created this notebook server."""
-    notebook = os.environ["NB_PREFIX"].rstrip("/").rsplit("/", 1)[-1]
-    nb = client.CustomObjectsApi().get_namespaced_custom_object("kubeflow.org", "v1", k8s.namespace, "notebooks", notebook)
-    user = nb["metadata"]["annotations"]["notebooks.kubeflow.org/creator"]
+    """Your credential Secret, e.g. lumi-jane-doe-example-org, from the user who created this workspace."""
+    # NB_PREFIX is /workspace/connect/<namespace>/<workspace>/jupyterlab/
+    workspace = os.environ["NB_PREFIX"].strip("/").split("/")[-2]
+    ws = client.CustomObjectsApi().get_namespaced_custom_object("kubeflow.org", "v1beta1", k8s.namespace, "workspaces", workspace)
+    user = ws["metadata"]["annotations"]["workspaces.kubeflow.org/created-by"]
     return ("lumi-" + re.sub(r"[^a-z0-9]+", "-", user.lower()).strip("-"))[:63].rstrip("-")
 
 

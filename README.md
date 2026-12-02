@@ -88,25 +88,24 @@ Open the **[Kubeflow Dashboard](https://kf.apps.devel-5.okd4.csc.fi/)**, log in 
 
 Create a project for your work. The name of your project will automatically have prefix "kf-". This will create a namespace for you on LUMI-K.
 
-### 2. Create a Notebook
+### 2. Create a Workspace
 
 Go to:
 
-`Kubeflow Dashboard → Notebooks → + New Notebook`
+`Kubeflow Dashboard → Workspaces → Create workspace`
 
-Give your notebook a name and select **JupyterLab**.
+Choose the following in the steps of the form:
 
-Recommended resources:
+- **Workspace Kind:** JupyterLab Notebook
+- **Image:** `jupyter-scipy:v1.11.1`, the default.
+- **Pod Config:** large resources (4 CPU, 8 Gi). The default, small resources, has only 2 Gi of memory. Training runs on LUMI, so the workspace only needs memory for the data.
+- **Properties:** give your workspace a name. Under **Home Volume**, choose **Attach New Volume** and set **Volume Size** to 20 Gi; a smaller volume is too small for the libraries.
 
-- **CPU:** 2
-- **Memory:** 8 Gi. Training runs on LUMI, so the notebook only needs memory for the data. Values above 13 Gi do not start (Kubeflow sets the limit to 1.2 × the request, and the maximum per container is 16 Gi).
-- **Workspace Volume → Size:** 20 Gi. The default 5 Gi is too small for the libraries.
-
-The other settings can be left at their defaults.
+Check your choices in **Summary** and click **Create**.
 
 ### 3. Clone the Repository
 
-Once the notebook server is running, click **CONNECT** to open JupyterLab.
+Once the workspace is running, click **Connect** to open JupyterLab.
 
 Open a new terminal and clone this repository:
 
