@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=12
 #SBATCH --gpus-per-task=1
 #SBATCH --mem=48G
-#SBATCH --partition=dev-g
+#SBATCH --partition=small-g
 #SBATCH --output=output-kf-era5-example.o%j
 #SBATCH --error=error-kf-era5-example.e%j
 
