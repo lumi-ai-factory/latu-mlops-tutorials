@@ -218,8 +218,8 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
     ),
 )
 def era5_pipeline(
-    credentials: str,  # your credential Secret lumi-... (01_Credentials.ipynb), or lumi-robot
-    user: str,  # your Kubeflow username, printed in 01_Credentials.ipynb
+    credentials: str = "<lumi-robot or your credential Secret lumi-...>",  # yours is printed in 01_Credentials.ipynb
+    user: str = "<your-kubeflow-username>",  # printed in 01_Credentials.ipynb, names your folder on LUMI
     data_url: str = (
         "https://462001101.lumidata.eu/era5-public/"
         "era5_2025_m1_raw.csv"

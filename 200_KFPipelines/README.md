@@ -20,9 +20,22 @@ Otherwise the pipelines are configured and ready to go.
 - `100_Notebook_ERA5_example.ipynb` to create and push the necessary Slurm and training scripts to LUMI-O.
 - `200_LUMI-O_update-files.ipynb` to push new Slurm scripts into LUMI-O for pipelines 201 and 203.
 
-3. **LUMI-O buckets**:
+3. **Pipeline values**:
 
-    Update the `training_bucket` and `data_bucket` variables in the pipeline definitions with the names of your LUMI-O buckets. Other variables, like file names and S3 URIs, are already configured in the example and do not need to be changed.
+    Replace the placeholders in the pipeline definitions:
+    - `train_bucket` and `data_bucket`: the names of your LUMI-O buckets.
+    - `credentials`: `lumi-robot` to run the LUMI jobs as the project's robot account, or your own credential Secret `lumi-...` to run them with your FirecREST token.
+    - `user`: your Kubeflow username. It names your folder on LUMI, the same as in the notebooks.
+
+    Your credential Secret and username are printed in `01_Credentials.ipynb`. Other variables, like file names and S3 URIs, are already configured in the example and do not need to be changed.
+
+4. **KFP Kubernetes extension**:
+
+    The pipelines use `kfp.kubernetes`, which is a separate package. Install it once in your workspace terminal:
+
+    ```bash
+    pip install --user "kfp[kubernetes]==$(python3 -c 'import kfp; print(kfp.__version__)')"
+    ```
 
 ---
 
@@ -41,7 +54,7 @@ A simple end-to-end example that:
 
 ### ▶️ Run the Pipeline
 
-1. **Update** `training_bucket` and `data_bucket` variables.
+1. **Replace** the placeholders in the pipeline definition (Prerequisites 3).
 
 2. **Compile** the pipeline:
 
@@ -50,7 +63,7 @@ A simple end-to-end example that:
    ```
    to generate `201_ERA5-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`. Set the run parameter `user` to your Kubeflow username, printed in `01_Credentials.ipynb`; it names your folder on LUMI, the same as in the notebooks.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. The run form shows `credentials` and `user` with the values you set, and you can still change them there.
 
 4. **Observe** the progress in KF Pipelines UI.
 
@@ -78,7 +91,7 @@ An extended version of the previous ERA5 example that:
 
 ### ▶️ Run the Pipeline
 
-1. **Update** `training_bucket` and `data_bucket` variables.
+1. **Replace** the placeholders in the pipeline definition (Prerequisites 3).
 
 2. **Compile** the pipeline:
 
@@ -87,7 +100,7 @@ An extended version of the previous ERA5 example that:
    ```
    to generate `202_ERA5-full-example-pipeline.yaml`
 
-3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. Set the run parameter `credentials` to your credential Secret (`lumi-...`, printed in `01_Credentials.ipynb`): the LUMI jobs run with your FirecREST token. To run them as the project's robot account instead, set it to `lumi-robot`. Set the run parameter `user` to your Kubeflow username, printed in `01_Credentials.ipynb`; it names your folder on LUMI, the same as in the notebooks.
+3. **Upload** the generated YAML file to your Kubeflow Pipelines UI and create a run. The run form shows `credentials` and `user` with the values you set, and you can still change them there.
 
 4. **Observe** the progress in KF Pipelines UI.
 
