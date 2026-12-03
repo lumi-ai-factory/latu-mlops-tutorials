@@ -113,6 +113,7 @@ An extended version of the previous ERA5 example that:
 - Detects heatwaves with unsupervised training and creates labelled data for XGBoost.
 - Deploys the supervised model from MLflow to KServe.
 - Uses a PVC to handle the larger dataset between pipeline tasks.
+- Processes the 5.8 GB raw file in chunks, so every step fits in the memory limits of a Kubeflow project.
 - Slurm resources and training timeout are increased for the larger workload.
 
 # 🚧 WORK IN PROGRESS:

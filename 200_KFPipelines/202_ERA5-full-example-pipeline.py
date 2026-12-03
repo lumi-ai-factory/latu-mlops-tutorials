@@ -13,8 +13,8 @@
 # - Push the Slurm scripts and training scripts to LUMI-O.
 #
 # To run this pipeline:
-# 1. Save this file as `303_ERA5-full-example-pipeline.py`.
-# 2. Compile it by running `python3 303_ERA5-full-example-pipeline.py`
+# 1. Save this file as `202_ERA5-full-example-pipeline.py`.
+# 2. Compile it by running `python3 202_ERA5-full-example-pipeline.py`
 # 3. Upload the generated YAML to the Kubeflow Pipelines UI.
 # 4. Start a run and observe the progress in KFP UI.
 #
@@ -61,63 +61,45 @@ def fetch_era5_data(data_url: str,  out_path: str):
     packages_to_install=["pandas", "numpy"]
 )
 def process_data(in_path: str, out_path: str):
-    import pandas as pd
     import numpy as np
-    from pathlib import Path
-
-    in_path = Path(in_path)
-    out_path = Path(out_path)
-
-    df = pd.read_csv(in_path)
-
-    # Prefer a prespecified time column for resampling
-    if 'valid_time' in df.columns:
-        time_column = 'valid_time'
-    elif 'time' in df.columns:
-        time_column = 'time'
-    else:
-        raise ValueError("CSV input must contain a 'valid_time' or 'time' column for resampling")
-
-    df[time_column] = pd.to_datetime(df[time_column], errors='coerce')
-    if df[time_column].isna().all():
-        raise ValueError(f"Unable to parse any datetime values from column '{time_column}'")
-
-    df.set_index(time_column, inplace=True)
-
-    required_columns = ['t2m', 'd2m', 'u10', 'v10', 'latitude', 'longitude']
-    missing_columns = [col for col in required_columns if col not in df.columns]
-    if missing_columns:
-        raise ValueError(f"CSV input is missing required columns: {missing_columns}")
-
-    df['temperature_celcius'] = df['t2m'] - 273.15
-    df['dewpoint_celcius'] = df['d2m'] - 273.15
+    import pandas as pd
 
     def saturation_vapor_pressure(T):
         return 6.112 * np.exp((17.62 * T) / (243.12 + T))
 
-    es_T = saturation_vapor_pressure(df['temperature_celcius'])
-    es_Td = saturation_vapor_pressure(df['dewpoint_celcius'])
-    df['relative_humidity'] = 100 * (es_Td / es_T)
-    df['wind_speed'] = np.sqrt(df['u10'] ** 2 + df['v10'] ** 2)
+    # The raw file is several GB, so read it a million rows at a time and keep only the daily
+    # maxima of each chunk. Memory use stays small, whatever the size of the file.
+    columns = {"valid_time", "time", "latitude", "longitude", "t2m", "d2m", "u10", "v10"}
+    daily_parts = []
+    for chunk in pd.read_csv(in_path, usecols=lambda c: c in columns, chunksize=1_000_000):
+        # Prefer a prespecified time column for resampling
+        time_column = next((c for c in ("valid_time", "time") if c in chunk.columns), None)
+        if time_column is None:
+            raise ValueError("CSV input must contain a 'valid_time' or 'time' column for resampling")
+        missing_columns = sorted(columns - {"valid_time", "time"} - set(chunk.columns))
+        if missing_columns:
+            raise ValueError(f"CSV input is missing required columns: {missing_columns}")
 
-    df_daily = df.groupby(['latitude', 'longitude']).resample('1D').agg({
-        'temperature_celcius': 'max',
-        'relative_humidity': 'max',
-        'wind_speed': 'max',
-    })
+        temperature = chunk["t2m"] - 273.15
+        dewpoint = chunk["d2m"] - 273.15
+        values = pd.DataFrame({
+            "latitude": chunk["latitude"],
+            "longitude": chunk["longitude"],
+            time_column: pd.to_datetime(chunk[time_column], errors="coerce").dt.floor("D"),
+            "max_temp": temperature,
+            "max_humidity": 100 * (saturation_vapor_pressure(dewpoint) / saturation_vapor_pressure(temperature)),
+            "max_wind_speed": np.sqrt(chunk["u10"] ** 2 + chunk["v10"] ** 2),
+        })
+        daily_parts.append(values.groupby(["latitude", "longitude", time_column]).max())
 
-    df_daily = df_daily.rename(columns={
-        'temperature_celcius': 'max_temp',
-        'relative_humidity': 'max_humidity',
-        'wind_speed': 'max_wind_speed',
-    }).dropna().reset_index()
+    # A day split between two chunks is in both of them: the maximum of their maxima is the day's maximum
+    df_daily = pd.concat(daily_parts).groupby(level=["latitude", "longitude", time_column]).max()
 
-    if not df_daily.empty:
-        #df_daily.to_csv(output_data.path, index=False)
-        df_daily.to_csv(out_path, index=False)
-        print(f"Saving processed data to: {out_path}")
-    else:
+    df_daily = df_daily.dropna().reset_index()
+    if df_daily.empty:
         raise ValueError("Processed DataFrame is empty.")
+    df_daily.to_csv(out_path, index=False)
+    print(f"Saving processed data to: {out_path}")
 
 
 @component(
@@ -423,16 +405,16 @@ def era5_pipeline(
 
     fetch_task = fetch_era5_data(data_url=data_url, out_path=raw_data_path)
     fetch_task.set_caching_options(False)
-    fetch_task.set_memory_request("10Gi")
-    fetch_task.set_memory_limit("15Gi")
+    fetch_task.set_memory_request("512Mi")
+    fetch_task.set_memory_limit("1Gi")
     fetch_task.set_cpu_request("1")
     fetch_task.set_cpu_limit("2")
     mount_pvc(fetch_task, pvc_name=pvc_task.outputs["pvc_name"], mount_path="/data")
 
     process_task = process_data(in_path=raw_data_path, out_path=processed_data_path).after(fetch_task)
     process_task.set_caching_options(False)
-    process_task.set_memory_request("15Gi")
-    process_task.set_memory_limit("20Gi")
+    process_task.set_memory_request("2Gi")
+    process_task.set_memory_limit("4Gi")
     process_task.set_cpu_request("1")
     process_task.set_cpu_limit("2")
     mount_pvc(process_task, pvc_name=pvc_task.outputs["pvc_name"], mount_path="/data")
@@ -442,8 +424,8 @@ def era5_pipeline(
     attach_aws_secret(push_clean_task, credentials)
     
     push_clean_task.set_caching_options(False)
-    push_clean_task.set_memory_request("10Gi")
-    push_clean_task.set_memory_limit("15Gi")
+    push_clean_task.set_memory_request("512Mi")
+    push_clean_task.set_memory_limit("1Gi")
     push_clean_task.set_cpu_request("1")
     push_clean_task.set_cpu_limit("2")
     
@@ -491,4 +473,4 @@ def era5_pipeline(
 
 if __name__ == "__main__":
     # Compile the pipeline into a YAML file
-    compiler.Compiler().compile(era5_pipeline, '303_ERA5-full-example-pipeline.yaml')
+    compiler.Compiler().compile(era5_pipeline, '202_ERA5-full-example-pipeline.yaml')
