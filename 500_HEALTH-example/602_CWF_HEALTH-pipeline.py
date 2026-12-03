@@ -138,7 +138,7 @@ def push_files_to_lumi(
         except Exception as e:
             print(f"✗ Unexpected: {filename} -> {e}")
 
-        # we need to give execution permissions to it after upload, otherwise SLURM will not execute it
+        # we need to give execution permissions to it after upload, otherwise Slurm will not execute it
         full_remote_file_path = f"{remote_path}{filename}"
         print(f"Setting permissions for {full_remote_file_path} on {machine}")
         client.chmod(
@@ -466,7 +466,7 @@ def fetch_slurm_script(
     slurm_s3_url: str,
     output_script: Output[Dataset]
 ):
-    """Download a SLURM script from an s3:// URL into the component output path."""
+    """Download a Slurm script from an s3:// URL into the component output path."""
     import os
     import boto3
     from urllib.parse import urlparse
@@ -493,7 +493,7 @@ def fetch_slurm_script(
     # Ensure output directory exists and download into the artifact path
     os.makedirs(os.path.dirname(output_script.path) or ".", exist_ok=True)
     s3.download_file(bucket, key, output_script.path)
-    print(f"Downloaded SLURM script {slurm_s3_url} -> {output_script.path}")
+    print(f"Downloaded Slurm script {slurm_s3_url} -> {output_script.path}")
 
 
 @dsl.component(
@@ -514,7 +514,7 @@ def modify_and_push_slurm_script(
     output_script: Output[Dataset],
     task_file: Output[Dataset]
 ) -> str:
-    """Load a SLURM template, replace placeholders, create task.yaml, and upload to S3.
+    """Load a Slurm template, replace placeholders, create task.yaml, and upload to S3.
 
     The template supports these placeholders:
     - {{DATA_PATH}} -> data_path
@@ -580,7 +580,7 @@ instructions: \"{instructions_file_path}\"
         config=Config(signature_version='s3v4'),
     )
 
-    print(f"Uploading modified SLURM script to s3://{bucket_name}/{output_script_key}")
+    print(f"Uploading modified Slurm script to s3://{bucket_name}/{output_script_key}")
     s3.create_bucket(Bucket=bucket_name)
     s3.upload_file(output_script.path, bucket_name, output_script_key)
     print(f"Uploaded modified script to s3://{bucket_name}/{output_script_key}")
@@ -973,7 +973,7 @@ def my_pipeline(
     )
     prepare_cwf_task.set_caching_options(True)
 
-    # Fetch SLURM template once (will be used to create per-chunk scripts)
+    # Fetch Slurm template once (will be used to create per-chunk scripts)
     slurm_template_task = fetch_slurm_script(
         slurm_s3_url=slurm_script_cwf
         ).after(prepare_cwf_task)
@@ -1100,7 +1100,7 @@ def my_pipeline(
         )
         push_task_file_task.set_caching_options(True)
 
-        # Use the computed S3 path for the modified SLURM script (ensure upload completed with .after)
+        # Use the computed S3 path for the modified Slurm script (ensure upload completed with .after)
         computed_slurm_s3 = f"s3://{bucket_prefix}-{i}/run_part_{i}.sh"
         train_cwf_task = train_cwf(
                 slurm_script=computed_slurm_s3,

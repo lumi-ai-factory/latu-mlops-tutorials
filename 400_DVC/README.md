@@ -12,7 +12,7 @@ Dataset tracking is essential for reproducible machine learning and provides sev
 * Source [MLflow Dataset Tracking](https://mlflow.org/docs/latest/ml/dataset/)
 
 ## LAIFS tools for Data version controlling
-In LAIFS MLOps environment we have two supported options: MLflow Dataset Tracking and DVC. If you prefer using something else, by all means do so. 
+In the MLOps service we have two supported options: MLflow Dataset Tracking and DVC. If you prefer using something else, by all means do so. 
 
 
 ### MLflow Dataset Tracking

@@ -1,8 +1,8 @@
-# 🛠️ LUMI AI Factory: Introduction to MLOps Environment
+# 🛠️ LUMI AI Factory: Introduction to the MLOps Service
 
-This course introduces the MLOps environment provided by LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe.
+This course introduces the MLOps service of LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe.
 
-The best part? You get all these tools and environments working together in one place, in a simple and practical way!
+The best part? You get all these tools working together in one place, in a simple and practical way!
 
 ## 🎯 What You Will Learn
 
@@ -24,13 +24,13 @@ You will learn how to:
 
 The course is divided into six sections. We recommend going through them in order.
 
-Sections 1 and 2 give you the necessary tools to get started in our MLOps environment and create your own runs.
+Sections 1 and 2 give you the necessary tools to get started with the MLOps service and create your own runs.
 
 The remaining sections provide more insight and practical examples.
 
 ### 📓 100 — Notebook-based workflow
 
-Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter Notebooks in Kubeflow UI.
+Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter notebooks in your Kubeflow workspace.
 
 You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via the custom Kubeflow Trainer runtime `remote`.
 
@@ -60,13 +60,25 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 
 🚧🚧🚧
 
+## 📖 Terms
+
+| Term | Meaning |
+|---|---|
+| **MLOps service** | The LUMI AI Factory service this course is about: Kubeflow, MLflow, KServe and the `remote` runtime, set up to work together with LUMI and LUMI-O. |
+| **LUMI-K** | The Kubernetes platform of LUMI that the MLOps service runs on. |
+| **Kubeflow project** | Your project in the Kubeflow Dashboard (`kf-...`). Each Kubeflow project has its own MLflow. |
+| **LUMI project** | Your LUMI computing project (`project_<number>`). LUMI jobs use its billing units. |
+| **Workspace** | Your JupyterLab in the Kubeflow Dashboard, where you run these notebooks. |
+| **`remote` runtime** | Our Kubeflow Trainer runtime that runs training jobs on LUMI: it submits them to Slurm via FirecREST. |
+| **Credential Secret** | The FirecREST and LUMI-O keys a LUMI job runs with: the robot account's `lumi-robot` or your own `lumi-<you>`. |
+
 ## 🔧 Prerequisites
 
-**We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
+**We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the LUMI project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
 
 Before starting the tutorials, make sure you have the following set up:
 
-- **LUMI access**: A LUMI user account with access to a computing project.
+- **LUMI access**: A LUMI user account with access to a LUMI project.
 - **Object storage**: Access to LUMI-O or another S3-compatible object storage.
   - [Access tokens for LUMI-O](https://docs.lumi-supercomputer.eu/storage/lumio/auth-lumidata-eu/)
 - **FirecREST**, which submits the jobs to LUMI:
@@ -78,7 +90,7 @@ Before starting the tutorials, make sure you have the following set up:
 
 ## 🚀 Ready to Start?
 
-Once you have the required access, services, and credentials ready, you can set up your Kubeflow environment.
+Once you have the required access, services, and credentials ready, you can set up your Kubeflow project.
 
 ### 1. Create a Kubeflow Project
 
@@ -86,7 +98,7 @@ Open the **[Kubeflow Dashboard](https://kf.apps.devel-5.okd4.csc.fi/)**, log in 
 
 `Projects → + New Project`
 
-Create a project for your work. The name of your project will automatically have prefix "kf-". This will create a namespace for you on LUMI-K.
+Create a Kubeflow project for your work. The name of your project will automatically have prefix "kf-". This will create a namespace for you on LUMI-K.
 
 ### 2. Create a Workspace
 
@@ -114,7 +126,7 @@ git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 ```
 **Note!** You might need to setup your Github credentials before cloning.
 
-### 4. Initialize the Environment
+### 4. Run the Setup Notebooks
 
 Run the setup notebooks:
 

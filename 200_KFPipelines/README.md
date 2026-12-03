@@ -17,8 +17,8 @@ Otherwise the pipelines are configured and ready to go.
 
 2. **Upload scripts to LUMI-O**:
 
-- `100_Notebook_ERA5_example.ipynb` to create and push the necessary SLURM and training scripts to LUMI-O.
-- `200_LUMI-O_update-files.ipynb` to push new SLURM scripts into LUMI-O for pipelines 201 and 203.
+- `100_Notebook_ERA5_example.ipynb` to create and push the necessary Slurm and training scripts to LUMI-O.
+- `200_LUMI-O_update-files.ipynb` to push new Slurm scripts into LUMI-O for pipelines 201 and 203.
 
 3. **LUMI-O buckets**:
 
@@ -32,7 +32,7 @@ A simple end-to-end example that:
 
 - 🌡️ Fetches and processes ERA5 data
 - 💾 Stores the processed data in LUMI-O
-- 🚀 Runs model training on LUMI using the custom Trainer Remote runtime
+- 🚀 Runs model training on LUMI using the custom Trainer runtime `remote`
 - 📈 Tracks the training with MLflow
 
 ### 🔄 Workflow
@@ -57,7 +57,7 @@ A simple end-to-end example that:
 ### 💡 Notes
 
 - Uses a small ERA5 dataset from January 2025 for demonstration.
-- Training is executed on LUMI through the Remote runtime
+- Training is executed on LUMI through the `remote` runtime
 
 ---
 
@@ -100,20 +100,20 @@ An extended version of the previous ERA5 example that:
 - Detects heatwaves with unsupervised training and creates labelled data for XGBoost.
 - Deploys the supervised model from MLflow to KServe.
 - Uses a PVC to handle the larger dataset between pipeline tasks.
-- SLURM resources and training timeout are increased for the larger workload.
+- Slurm resources and training timeout are increased for the larger workload.
 
 # 🚧 WORK IN PROGRESS:
 
 ## 🔥 203 ERA5 Advanced Pipeline
 
 This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training with FirecREST while tracking experiments with MLflow.
-The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of the custom Remote runtime.
+The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of the custom `remote` runtime.
 
 ### Prerequisites
 
 Before running this pipeline, ensure the following prerequisites are met:
 
-1. **Completed Notebook Examples**: You must have run the notebook examples from the `100_Notebook_ERA5_example` directory to create and push the necessary SLURM script (`slurm_script.sh`) and training script (`detect-heatwaves-training.py`) to LUMI-O.
+1. **Completed Notebook Examples**: You must have run the notebook examples from the `100_Notebook_ERA5_example` directory to create and push the necessary Slurm script (`slurm_script.sh`) and training script (`detect-heatwaves-training.py`) to LUMI-O.
 
 2. **Secrets Setup**: Set up the required secrets for:
    - CDSAPI (for ERA5 data access)
@@ -149,7 +149,7 @@ The pipeline consists of the following components:
 - **Storage**: S3-compatible bucket for data persistence
 
 #### 4. pull_from_lumi_o
-- **Purpose**: Downloads training scripts and SLURM scripts from LUMI-O
+- **Purpose**: Downloads training scripts and Slurm scripts from LUMI-O
 - **Files**: Retrieves `slurm_script.sh` and `detect-heatwaves-training.py`
 
 #### 5. push_files_to_lumi
@@ -159,7 +159,7 @@ The pipeline consists of the following components:
 
 #### 6. train_model
 - **Purpose**: Submits and executes model training job on LUMI
-- **Execution**: Uses FirecREST to submit SLURM job
+- **Execution**: Uses FirecREST to submit Slurm job
 - **Tracking**: Integrates with external MLflow server for experiment tracking
 
 ### How to Run the Pipeline
@@ -178,6 +178,6 @@ The pipeline consists of the following components:
 
 - This example uses a small subset of ERA5 data (first 15 days of July-October 2025) to keep runtime short for demonstration. Modify the `fetch_era5_data` component to collect more data as needed.
 - If you want to try just FirecREST and not to create account for ECMWF, replace `fetch_era5_data` function from notebook 301 and use those raw data samples.
-- The pipeline uses plain FirecREST for job submission instead of the custom Remote runtime, to demonstrate FirecREST capabilities.
+- The pipeline uses plain FirecREST for job submission instead of the custom `remote` runtime, to demonstrate FirecREST capabilities.
 - Ensure all required secrets are properly configured in your LUMI-K Kubeflow namespace.
 - The pipeline includes resource requests/limits and caching options optimized for the demo workflow, if you change the dataset or training components, you might need to alter resource requests/limits.

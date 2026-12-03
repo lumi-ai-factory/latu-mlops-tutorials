@@ -7,7 +7,7 @@ from kubernetes import client
 
 from utils import k8s
 
-# Set by the Remote runtime: the SLURM job ID, and the credential Secret the job ran with
+# Set by the `remote` runtime: the Slurm job ID, and the credential Secret the job ran with
 JOB_ID_ANNOTATION = "remote.trainer.kubeflow.org/job-id"
 CREDENTIALS_ANNOTATION = "remote.trainer.kubeflow.org/credentials"
 
@@ -25,7 +25,7 @@ class StaticTokenAuth:
 
 def firecrest_auth(secret: dict):
     """
-    FirecREST authorization from a credential Secret, chosen like the Remote runtime does:
+    FirecREST authorization from a credential Secret, chosen like the `remote` runtime does:
     the robot account if the Secret has one, otherwise the personal FirecREST token.
 
     Args:
@@ -68,14 +68,14 @@ def _print_log_tail(logs: dict[str, str], num_lines: int):
     # logs keeps the fetch order, so the error log comes last, next to where the reader looks first
     for suffix, content in logs.items():
         lines = content.rstrip().splitlines()[-num_lines:]
-        print(f"\n===== SLURM {labels[suffix]} LOG (.{suffix}), last {len(lines)} lines =====")
+        print(f"\n===== Slurm {labels[suffix]} LOG (.{suffix}), last {len(lines)} lines =====")
         print("\n".join(lines) if lines else "(empty)")
 
 
 def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int = 20):
     """
-    Fetch the output and error logs of the SLURM job behind a TrainJob run with
-    the Remote runtime from LUMI via FirecREST. Save them to output_dir and print
+    Fetch the output and error logs of the Slurm job behind a TrainJob run with
+    the `remote` runtime from LUMI via FirecREST. Save them to output_dir and print
     the job state and the end of the logs.
 
     Args:
@@ -86,7 +86,7 @@ def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int =
     annotations = get_trainjob_annotations(trainjob_name)
     slurm_job_id = annotations.get(JOB_ID_ANNOTATION)
     if not slurm_job_id:
-        print(f"No SLURM job ID found for TrainJob {trainjob_name}.")
+        print(f"No Slurm job ID found for TrainJob {trainjob_name}.")
         print("The job was never submitted to LUMI, so the reason for the failure is in the pod logs.")
         return
 
@@ -113,7 +113,7 @@ def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int =
     status = job["status"]
     job_dir = job["workingDirectory"]
 
-    print(f"SLURM job ID:      {slurm_job_id}")
+    print(f"Slurm job ID:      {slurm_job_id}")
     print(f"State:             {status['state']}")
     print(f"Exit code:         {status.get('exitCode')}")
     print(f"Reason:            {status.get('stateReason')}")
@@ -123,7 +123,7 @@ def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int =
     logs = {}
 
     for suffix in ("out", "err"):
-        # File names must match the #SBATCH --output and --error lines in the SLURM script
+        # File names must match the #SBATCH --output and --error lines in the Slurm script
         file_name = f"firecrest-{slurm_job_id}.{suffix}"
         try:
             # view() returns files up to 5 MB

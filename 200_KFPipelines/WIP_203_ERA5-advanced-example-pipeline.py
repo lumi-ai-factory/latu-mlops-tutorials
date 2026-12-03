@@ -1,6 +1,6 @@
 #!/bin/bash
 # This is an example Kubeflow pipeline that demonstrates how to fetch ERA5 data, process it, push it to LUMI-O, push training script into LUMI supercomputer, and train a model with LUMI while tracking to external MLflow Tracking Server.
-# NOTE! This pipeline expects you have run Notebook examples from `100_Notebook_ERA5_example` to create and push the necessary SLURM script and training script to LUMI-O, and that you have the necessary secrets set up for CDSAPI, LUMI-O, Firecrest and MLflow created by instructions in the README.md of `200_Advanced_ERA5_example` directory.
+# NOTE! This pipeline expects you have run Notebook examples from `100_Notebook_ERA5_example` to create and push the necessary Slurm script and training script to LUMI-O, and that you have the necessary secrets set up for CDSAPI, LUMI-O, Firecrest and MLflow created by instructions in the README.md of `200_Advanced_ERA5_example` directory.
 # NOTE! First step before running: alter the filenames in the pipeline-section at the bottom of the file to match the actual files you have in your LUMI-O bucket. The example assumes you have `slurm_script.sh` and `detect-heatwaves-training.py` in your bucket, but if you have different names, change those here.
 
 # To run this pipeline, save it as 302_ERA5-advanced-example-pipeline.py, compile it to a YAML file, and then upload it to your Kubeflow Pipelines UI.
@@ -233,7 +233,7 @@ def push_files_to_lumi(
         except Exception as e:
             print(f"✗ Unexpected: {filename} -> {e}")
 
-    # we need to give execution permissions to it after upload, otherwise SLURM will not execute it
+    # we need to give execution permissions to it after upload, otherwise Slurm will not execute it
     full_remote_file_path = f"{remote_path}{filename}"
     client.chmod(
         system_name=machine,
@@ -297,18 +297,18 @@ def train_model(
     except fc.FirecrestException as e:
         print(f"Submit failed: {e}")
         
-        # Key debug info from SLURM/FirecREST
+        # Key debug info from Slurm/FirecREST
         for i, resp in enumerate(e.responses):
             print(f"Response {i}: Status={resp.status_code}")
             print(f"Body: {resp.body}")
             print(f"Message: {resp.json().get('message', 'N/A') if resp.body else 'No body'}")
             print("---")
         
-        # Quick SLURM error check
+        # Quick Slurm error check
         slurm_errors = ["Invalid partition", "Invalid account", "ReqNodeNotAvail"]
         for resp in e.responses:
             if any(err in resp.body for err in slurm_errors):
-                print("SLURM config issue - check partition/account/nodes")
+                print("Slurm config issue - check partition/account/nodes")
 
 @pipeline(
     name="era5-pipeline-firecrest",

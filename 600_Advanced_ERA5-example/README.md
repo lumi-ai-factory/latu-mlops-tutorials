@@ -8,7 +8,7 @@ Notebook 201 assumes you have created your FirecREST and LUMI-O credentials as f
 FIRECREST_URL: https://api.lumi.csc.fi/v1
 FIRECREST_TOKEN: <your firecrest access token>
 FIRECREST_MACHINE: lumi
-FIRECREST_REMOTE_PATH: <path to your home or project scratch directory for SLURM OUTPUTS>
+FIRECREST_REMOTE_PATH: <path to your home or project scratch directory for Slurm OUTPUTS>
 FIRECREST_ACCOUNT: <your LUMI project as 'project_xxxxxxxxxx'>
 ```
 And s3-secret

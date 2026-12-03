@@ -3,14 +3,14 @@
 # Example Kubeflow Pipeline demonstrating how to:
 # 1. Fetch and preprocess ERA5 data.
 # 2. Store the processed dataset in LUMI-O.
-# 3. Launch remote unsupervised training on LUMI using the Kubeflow Remote Trainer.
+# 3. Launch remote unsupervised training on LUMI using the Kubeflow Trainer runtime `remote`.
 # 4. Launch remote supervised training on LUMI.
 # 5. Deploy the resulting model to KServe.
 #
 # Prerequisites:
 # - Configure Kubernetes Secrets using the project setup instructions.
 # - Complete the ERA5 and LUMI-O notebook examples.
-# - Push the SLURM scripts and training scripts to LUMI-O.
+# - Push the Slurm scripts and training scripts to LUMI-O.
 #
 # To run this pipeline:
 # 1. Save this file as `303_ERA5-full-example-pipeline.py`.
@@ -215,7 +215,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
 
     client = TrainerClient()
 
-    # The Trainer pod submits the SLURM job to LUMI via FirecREST.
+    # The Trainer pod submits the Slurm job to LUMI via FirecREST.
     job_id = client.train(
         runtime=client.get_runtime("remote"),
         trainer=CustomTrainer(
@@ -463,7 +463,7 @@ def era5_pipeline(
     train_task.set_caching_options(False)
 
     ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
-    ### It is trained in LUMI supercomputer using Kubeflow Custom Remote Trainer like we did before. We are reusing the functions defined for the previous stage but use different parameters.
+    ### It is trained in LUMI supercomputer using the Kubeflow Trainer runtime `remote` like we did before. We are reusing the functions defined for the previous stage but use different parameters.
 
     supervised_train_task = train_model(
         slurm_script=slurm_script_supervised,
