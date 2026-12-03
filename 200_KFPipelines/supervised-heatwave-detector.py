@@ -202,7 +202,10 @@ def main():
     print(f"MLflow Tracking server {tracking_uri} set up")
     print(f"Experiment ID: {experiment_id}")
 
-    with mlflow.start_run():
+    # The Kubeflow user who started the job, from .env. Without it, MLflow shows the LUMI account
+    # that ran the job, e.g. the project's robot account.
+    user = os.getenv("TRAINJOB_USER")
+    with mlflow.start_run(tags={"mlflow.user": user} if user else None):
         # Log hyperparams
         mlflow.log_param("test_size", args.test_size)
         mlflow.log_param("val_size", args.val_size)
