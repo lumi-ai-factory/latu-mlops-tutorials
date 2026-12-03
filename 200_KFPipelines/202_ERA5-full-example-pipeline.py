@@ -230,7 +230,6 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
 def deploy_to_kserve(
     isvc_name: str,
     kserve_sa: str,
-    claim_name: str
 ):
     import os
 
@@ -319,14 +318,6 @@ def deploy_to_kserve(
                             "cpu": "1"
                         }
                     },
-                    "volumes": [
-                        {
-                            "name": "mount-cache",
-                            "persistentVolumeClaim": {
-                                "claimName": claim_name
-                            }
-                        }
-                    ]
                 }
             }
         },
@@ -392,7 +383,6 @@ def era5_pipeline(
     processed_data_path = "/data/processed.csv"
 
     isvc_name = "model"
-    claim_name = "kserve-mount-cache"
     kserve_sa = "kserve-sa"
 
     pvc_task = ensure_pvc(
@@ -462,7 +452,6 @@ def era5_pipeline(
     deploy_task = deploy_to_kserve(
         isvc_name=isvc_name,
         kserve_sa=kserve_sa,
-        claim_name=claim_name
     ).after(supervised_train_task)
 
     # The project's MLflow address and its LUMI-O bucket

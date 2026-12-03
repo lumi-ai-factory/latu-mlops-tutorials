@@ -9,7 +9,6 @@ from utils import k8s
 
 CREDENTIALS = "s3creds"
 SERVICE_ACCOUNT = "kserve-sa"
-MODEL_CACHE = "kserve-mount-cache"
 ANNOTATIONS = {
     "serving.kserve.io/s3-endpoint": "https://lumidata.eu",
     "serving.kserve.io/s3-usehttps": "1",
@@ -33,7 +32,7 @@ def update_credentials():
 
 
 def setup():
-    """Create the KServe resources once per project: s3creds, the ServiceAccount and the model cache PVC."""
+    """Create the KServe resources once per project: s3creds and the ServiceAccount."""
     update_credentials()
 
     if k8s.exists(k8s.v1.read_namespaced_service_account, SERVICE_ACCOUNT):
@@ -47,18 +46,3 @@ def setup():
             ),
         )
         print(f"✓ ServiceAccount {SERVICE_ACCOUNT} created")
-
-    if k8s.exists(k8s.v1.read_namespaced_persistent_volume_claim, MODEL_CACHE):
-        print(f"✓ PVC {MODEL_CACHE} already exists")
-    else:
-        k8s.v1.create_namespaced_persistent_volume_claim(
-            k8s.namespace,
-            client.V1PersistentVolumeClaim(
-                metadata=client.V1ObjectMeta(name=MODEL_CACHE),
-                spec=client.V1PersistentVolumeClaimSpec(
-                    access_modes=["ReadWriteOnce"],
-                    resources=client.V1ResourceRequirements(requests={"storage": "1Gi"}),
-                ),
-            ),
-        )
-        print(f"✓ PVC {MODEL_CACHE} created")
