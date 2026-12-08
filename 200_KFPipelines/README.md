@@ -18,7 +18,7 @@ Otherwise the pipelines are configured and ready to go.
 2. **Upload scripts to LUMI-O**:
 
 - `100_Notebook_ERA5_example.ipynb` to create and push the necessary Slurm and training scripts to LUMI-O.
-- `200_LUMI-O_update-files.ipynb` to push new Slurm scripts into LUMI-O for pipelines 201 and 203.
+- `200_LUMI-O-update-files.ipynb` to push new Slurm scripts into LUMI-O for pipelines 201 and 202.
 
 3. **Pipeline values**:
 
@@ -108,7 +108,8 @@ An extended version of the previous ERA5 example that:
 
 ### 💡 Notes
 
-- Uses the full year 2025 ERA5 dataset.
+- Uses the full year 2025 ERA5 dataset. It saves it in your data bucket as `data_full_year.csv`, so the one month in
+  `data.csv` that notebook 103 and pipeline 201 train on stays as it is.
 - Training runs on LUMI via KF Trainer and FirecREST.
 - Detects heatwaves with unsupervised training and creates labelled data for XGBoost.
 - Deploys the supervised model from MLflow to KServe.

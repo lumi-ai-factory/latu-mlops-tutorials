@@ -362,10 +362,11 @@ def era5_pipeline(
     train_bucket = "<your-training-bucket-name>"
     data_bucket = "<your-data-bucket-name>"
 
-    data_file = "data.csv"
+    # A full year of data, in its own file: data.csv holds the one month that notebook 103 and pipeline 201 train on
+    data_file = "data_full_year.csv"
 
     slurm_script = (
-        f"s3://{train_bucket}/slurm_script_step1_unsupervised.sh"
+        f"s3://{train_bucket}/slurm_script_step1_full_year.sh"
     )
     training_script = (
         f"s3://{train_bucket}/detect-heatwaves-training.py"
