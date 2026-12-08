@@ -45,7 +45,7 @@ A simple end-to-end example that:
 
 - 🌡️ Fetches and processes ERA5 data
 - 💾 Stores the processed data in LUMI-O
-- 🚀 Runs model training on LUMI using the custom Trainer runtime `remote`
+- 🚀 Runs model training on LUMI using LATU, the custom Trainer runtime `latu`
 - 📈 Tracks the training with MLflow
 
 ### 🔄 Workflow
@@ -70,7 +70,7 @@ A simple end-to-end example that:
 ### 💡 Notes
 
 - Uses a small ERA5 dataset from January 2025 for demonstration.
-- Training is executed on LUMI through the `remote` runtime
+- Training is executed on LUMI through LATU
 
 ---
 
@@ -121,7 +121,7 @@ An extended version of the previous ERA5 example that:
 ## 🔥 203 ERA5 Advanced Pipeline
 
 This pipeline demonstrates an end-to-end workflow for processing ERA5 weather data and training a machine learning model on the LUMI supercomputer. The pipeline fetches ERA5 data, processes it, stores it in LUMI-O object storage, transfers training scripts to LUMI, and executes model training with FirecREST while tracking experiments with MLflow.
-The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of the custom `remote` runtime.
+The main takeaway from this pipeline compared to 301 is how to use FirecREST to push files and run training in LUMI instead of LATU.
 
 ### Prerequisites
 
@@ -192,6 +192,6 @@ The pipeline consists of the following components:
 
 - This example uses a small subset of ERA5 data (first 15 days of July-October 2025) to keep runtime short for demonstration. Modify the `fetch_era5_data` component to collect more data as needed.
 - If you want to try just FirecREST and not to create account for ECMWF, replace `fetch_era5_data` function from notebook 301 and use those raw data samples.
-- The pipeline uses plain FirecREST for job submission instead of the custom `remote` runtime, to demonstrate FirecREST capabilities.
+- The pipeline uses plain FirecREST for job submission instead of LATU, to demonstrate FirecREST capabilities.
 - Ensure all required secrets are properly configured in your LUMI-K Kubeflow namespace.
 - The pipeline includes resource requests/limits and caching options optimized for the demo workflow, if you change the dataset or training components, you might need to alter resource requests/limits.

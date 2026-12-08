@@ -3,8 +3,8 @@
 # LUMI credentials: FirecREST and LUMI-O keys in a credential Secret, either your own (lumi-<you>,
 # with your FirecREST token) or the project's robot account (lumi-robot).
 # LUMI jobs run as the owner of the FirecREST credentials, so every job names the Secret it uses
-# (annotation remote.trainer.kubeflow.org/credentials). There is no shared default.
-# Every job also names its user (annotation remote.trainer.kubeflow.org/user, required with
+# (annotation latu.trainer.kubeflow.org/credentials). There is no shared default.
+# Every job also names its user (annotation latu.trainer.kubeflow.org/user, required with
 # lumi-robot), which names the job's folder on LUMI.
 
 import os

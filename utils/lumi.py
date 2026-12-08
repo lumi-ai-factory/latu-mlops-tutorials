@@ -7,9 +7,9 @@ from kubernetes import client
 
 from utils import k8s
 
-# Set by the `remote` runtime: the Slurm job ID, and the credential Secret the job ran with
-JOB_ID_ANNOTATION = "remote.trainer.kubeflow.org/job-id"
-CREDENTIALS_ANNOTATION = "remote.trainer.kubeflow.org/credentials"
+# Set by LATU: the Slurm job ID, and the credential Secret the job ran with
+JOB_ID_ANNOTATION = "latu.trainer.kubeflow.org/job-id"
+CREDENTIALS_ANNOTATION = "latu.trainer.kubeflow.org/credentials"
 
 
 CSC_TOKEN_URL = "https://user-auth.csc.fi/idp/profile/oidc/token"
@@ -25,7 +25,7 @@ class StaticTokenAuth:
 
 def firecrest_auth(secret: dict):
     """
-    FirecREST authorization from a credential Secret, chosen like the `remote` runtime does:
+    FirecREST authorization from a credential Secret, chosen like LATU does:
     the robot account if the Secret has one, otherwise the personal FirecREST token.
 
     Args:
@@ -75,7 +75,7 @@ def _print_log_tail(logs: dict[str, str], num_lines: int):
 def fetch_slurm_logs(trainjob_name: str, output_dir: str = ".", num_lines: int = 20):
     """
     Fetch the output and error logs of the Slurm job behind a TrainJob run with
-    the `remote` runtime from LUMI via FirecREST. Save them to output_dir and print
+    LATU from LUMI via FirecREST. Save them to output_dir and print
     the job state and the end of the logs.
 
     Args:

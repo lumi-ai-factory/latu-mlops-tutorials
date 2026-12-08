@@ -10,7 +10,7 @@
 # 3. Upload 302_ERA5-advanced-example-pipeline.yaml to Kubeflow Pipelines and run it
 
 # This example collects only a small subset of ERA5 data (first 15 days of July-October 2025) to keep the runtime short for demonstration purposes. You can modify the `fetch_era5_data` component to collect more data as needed.
-# This example uses plain firecrest to run the training job on LUMI instead of Custom remote Trainer.
+# This example uses plain firecrest to run the training job on LUMI instead of LATU.
 
 
 from kfp import kubernetes, compiler

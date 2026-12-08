@@ -3,7 +3,7 @@
 # Example Kubeflow Pipeline demonstrating how to:
 # 1. Fetch and preprocess ERA5 data.
 # 2. Store the processed dataset in LUMI-O.
-# 3. Launch remote unsupervised training on LUMI using the Kubeflow Trainer runtime `remote`.
+# 3. Launch remote unsupervised training on LUMI using LATU, the Kubeflow Trainer runtime `latu`.
 # 4. Launch remote supervised training on LUMI.
 # 5. Deploy the resulting model to KServe.
 #
@@ -199,7 +199,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
 
     # The Trainer pod submits the Slurm job to LUMI via FirecREST.
     job_id = client.train(
-        runtime=client.get_runtime("remote"),
+        runtime=client.get_runtime("latu"),
         trainer=CustomTrainer(
             func = lambda *args, **kwargs: None,
             num_nodes=1,
@@ -208,12 +208,12 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
         ),
         options=[
             Annotations({
-                "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
-                "remote.trainer.kubeflow.org/script-uri": training_script,
+                "latu.trainer.kubeflow.org/slurm-uri": slurm_script,
+                "latu.trainer.kubeflow.org/script-uri": training_script,
                 # The credential Secret: the job runs on LUMI as its owner (you, or the robot account)
-                "remote.trainer.kubeflow.org/credentials": credentials,
+                "latu.trainer.kubeflow.org/credentials": credentials,
                 # The user who starts the job: names the job's folder on LUMI
-                "remote.trainer.kubeflow.org/user": user,
+                "latu.trainer.kubeflow.org/user": user,
             })
         ],
     )
@@ -435,7 +435,7 @@ def era5_pipeline(
     train_task.set_caching_options(False)
 
     ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
-    ### It is trained in LUMI supercomputer using the Kubeflow Trainer runtime `remote` like we did before. We are reusing the functions defined for the previous stage but use different parameters.
+    ### It is trained in LUMI supercomputer using LATU like we did before. We are reusing the functions defined for the previous stage but use different parameters.
 
     supervised_train_task = train_model(
         slurm_script=slurm_script_supervised,

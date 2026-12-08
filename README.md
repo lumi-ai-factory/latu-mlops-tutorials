@@ -32,7 +32,7 @@ The remaining sections provide more insight and practical examples.
 
 Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter notebooks in your Kubeflow workspace.
 
-You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via the custom Kubeflow Trainer runtime `remote`.
+You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via LATU, our custom Kubeflow Trainer runtime.
 
 ### 🔄 200 — Kubeflow Pipelines
 
@@ -64,12 +64,12 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 
 | Term | Meaning |
 |---|---|
-| **MLOps service** | The LUMI AI Factory service this course is about: Kubeflow, MLflow, KServe and the `remote` runtime, set up to work together with LUMI and LUMI-O. |
+| **MLOps service** | The LUMI AI Factory service this course is about: Kubeflow, MLflow, KServe and LATU, set up to work together with LUMI and LUMI-O. |
 | **LUMI-K** | The Kubernetes platform of LUMI that the MLOps service runs on. |
 | **Kubeflow project** | Your project in the Kubeflow Dashboard (`kf-...`). Each Kubeflow project has its own MLflow. |
 | **LUMI project** | Your LUMI computing project (`project_<number>`). LUMI jobs use its billing units. |
 | **Workspace** | Your JupyterLab in the Kubeflow Dashboard, where you run these notebooks. |
-| **`remote` runtime** | Our Kubeflow Trainer runtime that runs training jobs on LUMI: it submits them to Slurm via FirecREST. |
+| **LATU** | Our Kubeflow Trainer runtime that runs training jobs on LUMI. It submits them to Slurm via FirecREST. In the code, the runtime is called `latu`. |
 | **Credential Secret** | The FirecREST and LUMI-O keys a LUMI job runs with: the robot account's `lumi-robot` or your own `lumi-<you>`. |
 
 ## 🔧 Prerequisites

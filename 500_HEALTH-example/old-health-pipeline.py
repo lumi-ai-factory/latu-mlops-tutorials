@@ -152,7 +152,7 @@ def train_model(slurm_script: str, training_script_prefix: str, process_number: 
     training_script = f"s3://{bucket_prefix}-{process_number}/{training_script_prefix}.py"
 
     job_id = client.train(
-        runtime=client.get_runtime("remote"),
+        runtime=client.get_runtime("latu"),
         trainer=CustomTrainer(
             func=train,
             num_nodes=1,
@@ -161,8 +161,8 @@ def train_model(slurm_script: str, training_script_prefix: str, process_number: 
         ),
         options=[
             Annotations({
-                "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
-                "remote.trainer.kubeflow.org/script-uri": training_script
+                "latu.trainer.kubeflow.org/slurm-uri": slurm_script,
+                "latu.trainer.kubeflow.org/script-uri": training_script
             })
         ],
     )
@@ -223,7 +223,7 @@ def finetune_model(slurm_script: str, training_script: str):
     #training_script = f"s3://{bucket_prefix}-{process_number}/{training_script_prefix}.py"
 
     job_id = client.train(
-        runtime=client.get_runtime("remote"),
+        runtime=client.get_runtime("latu"),
         trainer=CustomTrainer(
             func = lambda *args, **kwargs: None,
             num_nodes=1,
@@ -232,8 +232,8 @@ def finetune_model(slurm_script: str, training_script: str):
         ),
         options=[
             Annotations({
-                "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
-                "remote.trainer.kubeflow.org/script-uri": training_script
+                "latu.trainer.kubeflow.org/slurm-uri": slurm_script,
+                "latu.trainer.kubeflow.org/script-uri": training_script
             })
         ],
     )

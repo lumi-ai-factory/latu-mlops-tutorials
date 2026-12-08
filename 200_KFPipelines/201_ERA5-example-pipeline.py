@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # This example processes a small ERA5 dataset (January 2025) and demonstrates
-# a kubeflow Pipeline that runs training remotely on LUMI using the custom Trainer runtime `remote`:
+# a kubeflow Pipeline that runs training remotely on LUMI using LATU, the custom Trainer runtime `latu`:
 #
 # 1. Fetch and preprocess ERA5 data.
 # 2. Upload the processed dataset to LUMI-O.
@@ -178,7 +178,7 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
 
     # The Trainer pod submits the Slurm job to LUMI via FirecREST.
     job_id = client.train(
-        runtime=client.get_runtime("remote"),
+        runtime=client.get_runtime("latu"),
         trainer=CustomTrainer(
             func=lambda *args, **kwargs: None,
             num_nodes=1,
@@ -190,12 +190,12 @@ def train_model(slurm_script: str, training_script: str, credentials: str, user:
         options=[
             Annotations(
                 {
-                    "remote.trainer.kubeflow.org/slurm-uri": slurm_script,
-                    "remote.trainer.kubeflow.org/script-uri": training_script,
+                    "latu.trainer.kubeflow.org/slurm-uri": slurm_script,
+                    "latu.trainer.kubeflow.org/script-uri": training_script,
                     # The credential Secret: the job runs on LUMI as its owner (you, or the robot account)
-                    "remote.trainer.kubeflow.org/credentials": credentials,
+                    "latu.trainer.kubeflow.org/credentials": credentials,
                     # The user who starts the job: names the job's folder on LUMI
-                    "remote.trainer.kubeflow.org/user": user,
+                    "latu.trainer.kubeflow.org/user": user,
                 }
             )
         ],
