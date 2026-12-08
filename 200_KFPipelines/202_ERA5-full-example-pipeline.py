@@ -366,14 +366,14 @@ def era5_pipeline(
     data_file = "data_full_year.csv"
 
     slurm_script = (
-        f"s3://{train_bucket}/slurm_script_step1_full_year.sh"
+        f"s3://{train_bucket}/slurm_script_202_unsupervised.sh"
     )
     training_script = (
         f"s3://{train_bucket}/detect-heatwaves-training.py"
     )
 
     slurm_script_supervised = (
-        f"s3://{train_bucket}/slurm_script_step2_supervised.sh"
+        f"s3://{train_bucket}/slurm_script_202_supervised.sh"
     )
     training_script_supervised = (
         f"s3://{train_bucket}/supervised-heatwave-detector.py"
