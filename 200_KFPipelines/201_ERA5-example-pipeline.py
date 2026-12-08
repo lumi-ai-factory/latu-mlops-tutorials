@@ -231,7 +231,7 @@ def era5_pipeline(
 
     data_file = "data.csv"
     slurm_script = (
-        f"s3://{train_bucket}/slurm_script_step1_unsupervised.sh"
+        f"s3://{train_bucket}/slurm_script_201.sh"
     )
     training_script = (
         f"s3://{train_bucket}/detect-heatwaves-training.py"
