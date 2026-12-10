@@ -1,6 +1,6 @@
-# 🛠️ LUMI AI Factory: Introduction to the MLOps Service
+# 🛠️ LUMI AI Factory: Introduction to LATU
 
-This course introduces the MLOps service of LUMI AI Factory and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe.
+This course introduces LATU (LUMI AI Training & Use), the MLOps service of LUMI AI Factory, and demonstrates how to build an end-to-end machine learning workflow using Kubeflow, LUMI, LUMI-O, MLflow, and KServe.
 
 The best part? You get all these tools working together in one place, in a simple and practical way!
 
@@ -24,7 +24,7 @@ You will learn how to:
 
 The course is divided into six sections. We recommend going through them in order.
 
-Sections 1 and 2 give you the necessary tools to get started with the MLOps service and create your own runs.
+Sections 1 and 2 give you the necessary tools to get started with LATU and create your own runs.
 
 The remaining sections provide more insight and practical examples.
 
@@ -64,8 +64,8 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 
 | Term | Meaning |
 |---|---|
-| **MLOps service** | The LUMI AI Factory service this course is about: Kubeflow, MLflow, KServe and the `remote` runtime, set up to work together with LUMI and LUMI-O. |
-| **LUMI-K** | The Kubernetes platform of LUMI that the MLOps service runs on. |
+| **LATU** | LUMI AI Training & Use, the LUMI AI Factory MLOps service this course is about: Kubeflow, MLflow, KServe and the `remote` runtime, set up to work together with LUMI and LUMI-O. |
+| **LUMI-K** | The Kubernetes platform of LUMI that LATU runs on. |
 | **Kubeflow project** | Your project in the Kubeflow Dashboard (`kf-...`). Each Kubeflow project has its own MLflow. |
 | **LUMI project** | Your LUMI computing project (`project_<number>`). LUMI jobs use its billing units. |
 | **Workspace** | Your JupyterLab in the Kubeflow Dashboard, where you run these notebooks. |
