@@ -40,6 +40,8 @@ Turn the individual workflow steps into reproducible Kubeflow Pipelines.
 
 The examples progress from a simple pipeline to a more advanced workflow with larger datasets, supervised learning, and KServe model deployment.
 
+**Note!** KServe is included only as an example. The Kubeflow cluster has no GPUs, so KServe runs on CPUs, which limits it to small models.
+
 ###  🤖 300 — Aitta
 
 Explore CSC's Aitta inference services and use them for different AI and ML use cases.
