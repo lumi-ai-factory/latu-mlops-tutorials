@@ -96,7 +96,7 @@ Once you have the required access, services, and credentials ready, you can set 
 
 ### 1. Create a Kubeflow Project
 
-Open the **[Kubeflow Dashboard](https://kf.apps.devel-5.okd4.csc.fi/)**, log in and go to:
+Open the **[Kubeflow Dashboard](https://kf.apps.lumi-k.eu/)**, log in and go to:
 
 `Projects → + New Project`
 

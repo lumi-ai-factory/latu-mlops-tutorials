@@ -21,17 +21,18 @@
 
 
 import datetime
-from typing import List, NamedTuple
+from typing import List
 
 from kfp import compiler, kubernetes
-from kfp.dsl import If, component, pipeline
-from kfp.kubernetes import DeletePVC, mount_pvc
+from kfp import dsl
+from kfp.dsl import ExitHandler, component, pipeline
+from kfp.kubernetes import mount_pvc
 
 from pathlib import Path
 import base64
 import sys
 
-repo_root = Path.cwd().parent
+repo_root = Path(__file__).resolve().parent.parent  # so the pipeline compiles from any folder
 sys.path.insert(0, str(repo_root))
 
 from utils.kfp import (
@@ -133,7 +134,7 @@ def push_to_lumi_o(bucket: str, key: str, in_path: str):
         endpoint_url=endpoint,
         aws_access_key_id=aws_access_key_id,
         aws_secret_access_key=aws_secret_access_key,
-        config=Config(aws_config),
+        config=Config(signature_version=aws_config),
     )
     
     s3.upload_file(in_path, bucket, key)
@@ -143,36 +144,20 @@ def push_to_lumi_o(bucket: str, key: str, in_path: str):
     base_image="python:3.9",
     packages_to_install=["kubernetes"]
 )
-def ensure_pvc(
-    pvc_name: str,
+def create_pvc(
+    run_id: str,
     access_modes: List[str],
     size: str,
     storage_class_name: str = '',
-) -> NamedTuple('Outputs', [('pvc_name', str), ('created', str)]):
-    
+) -> str:
+    """Create the run's own PVC, era5-data-<run id>, and return its name."""
     from kubernetes import client, config
-    from kubernetes.client.rest import ApiException
 
-    try:
-        config.load_incluster_config()
-    except Exception:
-        config.load_kube_config()
-
-    with open(
-        "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
-    ) as f:
+    config.load_incluster_config()
+    with open("/var/run/secrets/kubernetes.io/serviceaccount/namespace") as f:
         namespace = f.read().strip()
 
-    v1 = client.CoreV1Api()
-
-    try:
-        v1.read_namespaced_persistent_volume_claim(pvc_name, namespace)
-        print(f"PVC {pvc_name} already exists in namespace {namespace}")
-        return pvc_name, 'false'
-    except ApiException as e:
-        if e.status != 404:
-            raise
-
+    pvc_name = f"era5-data-{run_id}"
     pvc_body = client.V1PersistentVolumeClaim(
         metadata=client.V1ObjectMeta(name=pvc_name),
         spec=client.V1PersistentVolumeClaimSpec(
@@ -181,9 +166,38 @@ def ensure_pvc(
             storage_class_name=storage_class_name or None,
         ),
     )
-    v1.create_namespaced_persistent_volume_claim(namespace=namespace, body=pvc_body)
+    client.CoreV1Api().create_namespaced_persistent_volume_claim(namespace=namespace, body=pvc_body)
     print(f"Created PVC {pvc_name} in namespace {namespace}")
-    return pvc_name, 'true'
+    return pvc_name
+
+
+@component(
+    base_image="python:3.9",
+    packages_to_install=["kubernetes"]
+)
+def delete_pvc(run_id: str):
+    """
+    Delete the run's PVC. The pipeline runs this twice: right after the data is in LUMI-O,
+    and when the run ends, also if it failed, so a failed run does not leave its PVC behind.
+    """
+    from kubernetes import client, config
+    from kubernetes.client.rest import ApiException
+
+    config.load_incluster_config()
+    with open("/var/run/secrets/kubernetes.io/serviceaccount/namespace") as f:
+        namespace = f.read().strip()
+
+    pvc_name = f"era5-data-{run_id}"  # the same name as in create_pvc
+    v1 = client.CoreV1Api()
+
+    try:
+        v1.delete_namespaced_persistent_volume_claim(pvc_name, namespace)
+        print(f"Deleted PVC {pvc_name} in namespace {namespace}")
+    except ApiException as e:
+        # Already deleted earlier in the run, or never created because the run failed before that
+        if e.status != 404:
+            raise
+        print(f"PVC {pvc_name} does not exist, nothing to delete")
 
 
 @component(
@@ -379,87 +393,94 @@ def era5_pipeline(
         f"s3://{train_bucket}/supervised-heatwave-detector.py"
     )
     
-    pvc_name = "era5-data-pvc"
     raw_data_path = "/data/era5.csv"
     processed_data_path = "/data/processed.csv"
 
     isvc_name = "model"
     kserve_sa = "kserve-sa"
 
-    pvc_task = ensure_pvc(
-        pvc_name=pvc_name,
-        access_modes=["ReadWriteOnce"],
-        size="10Gi",
-        storage_class_name="standard-csi",
-    )
-    pvc_task.set_caching_options(False)
+    # Every run gets its own PVC, named after the run: runs don't share it or leave it to the next run
+    run_id = dsl.PIPELINE_JOB_ID_PLACEHOLDER
 
-    fetch_task = fetch_era5_data(data_url=data_url, out_path=raw_data_path)
-    fetch_task.set_caching_options(False)
-    fetch_task.set_memory_request("512Mi")
-    fetch_task.set_memory_limit("1Gi")
-    fetch_task.set_cpu_request("1")
-    fetch_task.set_cpu_limit("2")
-    mount_pvc(fetch_task, pvc_name=pvc_task.outputs["pvc_name"], mount_path="/data")
+    # Deletes the run's PVC when the run ends, also if a step fails
+    cleanup_task = delete_pvc(run_id=run_id)
+    cleanup_task.set_caching_options(False)
 
-    process_task = process_data(in_path=raw_data_path, out_path=processed_data_path).after(fetch_task)
-    process_task.set_caching_options(False)
-    process_task.set_memory_request("2Gi")
-    process_task.set_memory_limit("4Gi")
-    process_task.set_cpu_request("1")
-    process_task.set_cpu_limit("2")
-    mount_pvc(process_task, pvc_name=pvc_task.outputs["pvc_name"], mount_path="/data")
+    with ExitHandler(exit_task=cleanup_task):
+        pvc_task = create_pvc(
+            run_id=run_id,
+            access_modes=["ReadWriteOnce"],
+            size="10Gi",
+            storage_class_name="standard-csi",
+        )
+        pvc_task.set_caching_options(False)
 
-    push_clean_task = push_to_lumi_o(bucket=data_bucket, key=data_file, in_path=processed_data_path).after(process_task)
-    
-    attach_aws_secret(push_clean_task, credentials)
-    
-    push_clean_task.set_caching_options(False)
-    push_clean_task.set_memory_request("512Mi")
-    push_clean_task.set_memory_limit("1Gi")
-    push_clean_task.set_cpu_request("1")
-    push_clean_task.set_cpu_limit("2")
-    
-    mount_pvc(push_clean_task, pvc_name=pvc_task.outputs["pvc_name"], mount_path="/data")
+        fetch_task = fetch_era5_data(data_url=data_url, out_path=raw_data_path)
+        fetch_task.set_caching_options(False)
+        fetch_task.set_memory_request("512Mi")
+        fetch_task.set_memory_limit("1Gi")
+        fetch_task.set_cpu_request("1")
+        fetch_task.set_cpu_limit("2")
+        mount_pvc(fetch_task, pvc_name=pvc_task.output, mount_path="/data")
 
-    with If(pvc_task.outputs["created"] == "true"):
-        delete_task = DeletePVC(pvc_name=pvc_task.outputs["pvc_name"])
-        delete_task.after(push_clean_task)
+        process_task = process_data(in_path=raw_data_path, out_path=processed_data_path).after(fetch_task)
+        process_task.set_caching_options(False)
+        process_task.set_memory_request("2Gi")
+        process_task.set_memory_limit("4Gi")
+        process_task.set_cpu_request("1")
+        process_task.set_cpu_limit("2")
+        mount_pvc(process_task, pvc_name=pvc_task.output, mount_path="/data")
 
-    train_task = train_model(
-        slurm_script=slurm_script,
-        training_script=training_script,
-        credentials=credentials,
-        user=user,
-    ).after(push_clean_task)
+        push_clean_task = push_to_lumi_o(bucket=data_bucket, key=data_file, in_path=processed_data_path).after(process_task)
 
-    train_task.set_caching_options(False)
+        attach_aws_secret(push_clean_task, credentials)
 
-    ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
-    ### It is trained in LUMI supercomputer using the Kubeflow Trainer runtime `remote` like we did before. We are reusing the functions defined for the previous stage but use different parameters.
+        push_clean_task.set_caching_options(False)
+        push_clean_task.set_memory_request("512Mi")
+        push_clean_task.set_memory_limit("1Gi")
+        push_clean_task.set_cpu_request("1")
+        push_clean_task.set_cpu_limit("2")
 
-    supervised_train_task = train_model(
-        slurm_script=slurm_script_supervised,
-        training_script=training_script_supervised,
-        credentials=credentials,
-        user=user,
-    ).after(train_task)
+        mount_pvc(push_clean_task, pvc_name=pvc_task.output, mount_path="/data")
 
-    supervised_train_task.set_caching_options(False)
+        # The data is in LUMI-O now: free the PVC before the long training on LUMI
+        delete_task = delete_pvc(run_id=run_id).after(push_clean_task)
+        delete_task.set_caching_options(False)
 
-    ### Below is the third step: deploy supervised model into KServe. 
-    ### The deployment component fetches the latest run from MLflow Tracking Server, extracts the S3 URI for the tracked model, and creates or updates a KServe InferenceService with that model.
+        train_task = train_model(
+            slurm_script=slurm_script,
+            training_script=training_script,
+            credentials=credentials,
+            user=user,
+        ).after(push_clean_task)
 
-    deploy_task = deploy_to_kserve(
-        isvc_name=isvc_name,
-        kserve_sa=kserve_sa,
-    ).after(supervised_train_task)
+        train_task.set_caching_options(False)
 
-    # The project's MLflow address and its LUMI-O bucket
-    kubernetes.use_config_map_as_env(deploy_task, "mlflow-client", {"MLFLOW_TRACKING_URI": "MLFLOW_TRACKING_URI"})
-    kubernetes.use_secret_as_env(deploy_task, "mlflow-server-secret", {"MLFLOW_BUCKET": "MLFLOW_BUCKET"})
+        ### Below we move into next step of the process. We use the labelled dataset created in the previous steps to train a supervised model which should improve the performance of the model.
+        ### It is trained in LUMI supercomputer using the Kubeflow Trainer runtime `remote` like we did before. We are reusing the functions defined for the previous stage but use different parameters.
 
-    deploy_task.set_caching_options(False)
+        supervised_train_task = train_model(
+            slurm_script=slurm_script_supervised,
+            training_script=training_script_supervised,
+            credentials=credentials,
+            user=user,
+        ).after(train_task)
+
+        supervised_train_task.set_caching_options(False)
+
+        ### Below is the third step: deploy supervised model into KServe.
+        ### The deployment component fetches the latest run from MLflow Tracking Server, extracts the S3 URI for the tracked model, and creates or updates a KServe InferenceService with that model.
+
+        deploy_task = deploy_to_kserve(
+            isvc_name=isvc_name,
+            kserve_sa=kserve_sa,
+        ).after(supervised_train_task)
+
+        # The project's MLflow address and its LUMI-O bucket
+        kubernetes.use_config_map_as_env(deploy_task, "mlflow-client", {"MLFLOW_TRACKING_URI": "MLFLOW_TRACKING_URI"})
+        kubernetes.use_secret_as_env(deploy_task, "mlflow-server-secret", {"MLFLOW_BUCKET": "MLFLOW_BUCKET"})
+
+        deploy_task.set_caching_options(False)
 
 if __name__ == "__main__":
     # Compile the pipeline into a YAML file

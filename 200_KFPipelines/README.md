@@ -1,6 +1,6 @@
 # 🌍 ERA5 Kubeflow Pipelines
 
-This repository contains three example Kubeflow pipelines demonstrating end-to-end workflows for processing ERA5 weather data and training ML models on the LUMI supercomputer.
+This folder contains two example Kubeflow pipelines, and a third one in progress, demonstrating end-to-end workflows for processing ERA5 weather data and training ML models on the LUMI supercomputer.
 For a more detailed explanation of the architecture of the pipelines, check `RATIONALE.md`.
 
 ## 🚀 Getting Started
@@ -17,7 +17,7 @@ Otherwise the pipelines are configured and ready to go.
 
 2. **Upload scripts to LUMI-O**:
 
-- `100_Notebook_ERA5_example.ipynb` to create and push the necessary Slurm and training scripts to LUMI-O.
+- `102_ERA5_LUMI-O_operations.ipynb` in `100_Notebook_ERA5-example` to create and push the necessary Slurm and training scripts to LUMI-O.
 - `200_LUMI-O-update-files.ipynb` to push new Slurm scripts into LUMI-O for pipelines 201 and 202.
 
 3. **Pipeline values**:
@@ -50,7 +50,7 @@ A simple end-to-end example that:
 
 ### 🔄 Workflow
 
-`ERA5 → Preprocessing → LUMI-O → KF Trainer → LUMI → MLflow`
+`ERA5 → Preprocessing → LUMI-O → Kubeflow Trainer → LUMI → MLflow`
 
 ### ▶️ Run the Pipeline
 
@@ -87,7 +87,7 @@ An extended version of the previous ERA5 example that:
 
 ### 🔄 Workflow
 
-`ERA5 → Preprocessing → LUMI-O → KF Trainer → LUMI → MLflow → KServe → Inference`
+`ERA5 → Preprocessing → LUMI-O → Kubeflow Trainer → LUMI → MLflow → KServe → Inference`
 
 ### ▶️ Run the Pipeline
 
@@ -104,16 +104,17 @@ An extended version of the previous ERA5 example that:
 
 4. **Observe** the progress in KF Pipelines UI.
 
-5. **Test** inference with the model deployed on KServe in notebook `202_inference_gradio`.
+5. **Test** inference with the model deployed on KServe in notebook `202_inference.ipynb`.
 
 ### 💡 Notes
 
-- Uses the full year 2025 ERA5 dataset. It saves it in your data bucket as `data_full_year.csv`, so the one month in
-  `data.csv` that notebook 103 and pipeline 201 train on stays as it is.
-- Training runs on LUMI via KF Trainer and FirecREST.
+- Uses the full year 2025 ERA5 dataset. It saves it in your data bucket as `data_full_year.csv`, and the labelled data
+  as `labelled_data_full_year.csv`, so `data.csv` and `labelled_data.csv` of notebook 103 and pipeline 201 stay as they are.
+- Training runs on LUMI through the `remote` runtime and FirecREST.
 - Detects heatwaves with unsupervised training and creates labelled data for XGBoost.
 - Deploys the supervised model from MLflow to KServe.
-- Uses a PVC to handle the larger dataset between pipeline tasks.
+- Uses a PVC of its own for each run to pass the larger dataset between pipeline tasks. The run deletes it when the
+  data is in LUMI-O, and again when the run ends, so a failed run does not leave it behind.
 - Processes the 5.8 GB raw file in chunks, so every step fits in the memory limits of a Kubeflow project.
 - Slurm resources and training timeout are increased for the larger workload.
 

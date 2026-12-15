@@ -10,7 +10,7 @@
 #
 # Prerequisites:
 # - Configure Kubernetes Secrets using `01_Credentials.ipynb`.
-# - Complete the notebooks in `100_Notebook_ERA5_example` and `30_LUMI-O_update_files`.
+# - Complete the notebooks in `100_Notebook_ERA5-example` and `200_LUMI-O-update-files.ipynb`.
 # - Update the S3 object names in the pipeline definition. No other changes to script are required.
 #
 # To run this pipeline:
@@ -28,7 +28,7 @@ from pathlib import Path
 import base64
 import sys
 
-repo_root = Path.cwd().parent
+repo_root = Path(__file__).resolve().parent.parent  # so the pipeline compiles from any folder
 sys.path.insert(0, str(repo_root))
 
 from utils.kfp import (
@@ -160,7 +160,7 @@ def push_to_lumi_o(input_data: Input[Dataset], bucket: str, key: str):
         endpoint_url=endpoint,
         aws_access_key_id=aws_access_key_id,
         aws_secret_access_key=aws_secret_access_key,
-        config=Config(aws_config),
+        config=Config(signature_version=aws_config),
     )
 
     s3.upload_file(input_data.path, bucket, key)

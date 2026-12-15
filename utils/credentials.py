@@ -89,7 +89,7 @@ def _lumi_keys(lumi_project: str, remote_path: str, lumi_o_access_key: str, lumi
         "FIRECREST_URL": "https://api.lumi.csc.fi/v1",
         "FIRECREST_MACHINE": "lumi",
         "FIRECREST_ACCOUNT": lumi_project,
-        "FIRECREST_REMOTE_PATH": remote_path,
+        "FIRECREST_REMOTE_PATH": remote_path.rstrip("/"),  # the runner adds /kf_output/...
         "S3_ENDPOINT_URL": "https://lumidata.eu",
         "S3_REGION": "lumi-prod",
         "AWS_ACCESS_KEY_ID": lumi_o_access_key,
