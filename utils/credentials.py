@@ -1,7 +1,8 @@
 # utils/credentials.py
 #
-# LUMI credentials: FirecREST and LUMI-O keys in a credential Secret, either your own (lumi-<you>,
-# with your FirecREST token) or the project's robot account (lumi-robot).
+# LUMI credentials: FirecREST and LUMI-O keys in a credential Secret, either your own (lumi-<you>:
+# your LUMI-O keys, and your FirecREST token if you run LUMI jobs as yourself) or the project's
+# robot account (lumi-robot).
 # LUMI jobs run as the owner of the FirecREST credentials, so every job names the Secret it uses
 # (annotation remote.trainer.kubeflow.org/credentials). There is no shared default.
 # Every job also names its user (annotation remote.trainer.kubeflow.org/user, required with
@@ -32,8 +33,9 @@ def secret_name() -> str:
 
 def create(lumi_project: str, remote_path: str, lumi_o_access_key: str):
     """
-    Create your credential Secret once. Asks for your FirecREST token and LUMI-O secret key,
-    so they are not saved in the notebook. Later, refresh the token with update_token().
+    Create your credential Secret once: your LUMI-O keys, and your FirecREST token if you run
+    LUMI jobs as yourself. Asks for the LUMI-O secret key and the token, so they are not saved in
+    the notebook. Without a token, run LUMI jobs with lumi-robot; add a token later with update_token().
     """
     name = secret_name()
     if k8s.exists(k8s.v1.read_namespaced_secret, name):
@@ -41,17 +43,18 @@ def create(lumi_project: str, remote_path: str, lumi_o_access_key: str):
         return
 
     k8s.require_filled(lumi_project=lumi_project, remote_path=remote_path, lumi_o_access_key=lumi_o_access_key)
-    firecrest_token = k8s.ask_secret("FirecREST token")
     lumi_o_secret_key = k8s.ask_secret("LUMI-O secret key")
+    firecrest_token = k8s.ask_secret("FirecREST token (press Enter to skip if you run LUMI jobs with lumi-robot)", optional=True)
 
-    k8s.create_secret(
-        name,
-        {
-            "FIRECREST_TOKEN": firecrest_token,
-            **_lumi_keys(lumi_project, remote_path, lumi_o_access_key, lumi_o_secret_key),
-        },
-    )
-    print(f"✓ {name} created")
+    data = _lumi_keys(lumi_project, remote_path, lumi_o_access_key, lumi_o_secret_key)
+    if firecrest_token:
+        data["FIRECREST_TOKEN"] = firecrest_token
+    k8s.create_secret(name, data)
+
+    if firecrest_token:
+        print(f"✓ {name} created")
+    else:
+        print(f"✓ {name} created without a FirecREST token: run LUMI jobs with {ROBOT_SECRET}, or add a token with update_token()")
 
 
 def create_robot(robot_id: str, lumi_project: str, remote_path: str, lumi_o_access_key: str):
@@ -97,7 +100,7 @@ def _lumi_keys(lumi_project: str, remote_path: str, lumi_o_access_key: str, lumi
 
 
 def update_token():
-    """Replace the FirecREST token in your credential Secret (it expires every 24 hours). Asks for the new token."""
+    """Add or replace the FirecREST token in your credential Secret (it expires every 24 hours). Asks for the token."""
     name = secret_name()
     k8s.patch_secret(name, {"FIRECREST_TOKEN": k8s.ask_secret("FirecREST token")})
     print(f"✓ FirecREST token updated in {name}")

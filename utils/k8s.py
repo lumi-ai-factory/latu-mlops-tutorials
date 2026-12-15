@@ -99,14 +99,15 @@ def require_filled(**values: str):
             raise ValueError(f"{name} has spaces at the start or end. Copy it again without them.")
 
 
-def ask_secret(name: str) -> str:
+def ask_secret(name: str, optional: bool = False) -> str:
     """
     Ask for a secret value when the cell runs, so it is not saved in the notebook.
 
     Args:
         name: What to ask for, e.g. "LUMI-O secret key".
+        optional: Allow an empty answer, which returns "".
     """
     value = getpass(f"{name}: ").strip()
-    if not value:
+    if not value and not optional:
         raise ValueError(f"{name} is empty.")
     return value

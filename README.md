@@ -133,7 +133,7 @@ git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
 Run the setup notebooks:
 
 1. `00_Project_setup.ipynb`: one project member runs this once per Kubeflow project. It sets up the project's MLflow keys, KServe and the recommended robot account (Secret `lumi-robot`).
-2. `01_Credentials.ipynb`: every project member creates their own FirecREST and LUMI-O credentials (Secret `lumi-<you>`) for notebooks, pipelines and LUMI jobs.
+2. `01_Credentials.ipynb`: every project member creates their own credential Secret `lumi-<you>`: their LUMI-O keys for notebooks and pipelines, and a FirecREST token if they run LUMI jobs as themselves instead of with `lumi-robot`.
 
 You can also use `01_Credentials.ipynb` to update your FirecREST token when the 24-hour token expires.
 
