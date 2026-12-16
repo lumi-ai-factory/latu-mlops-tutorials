@@ -124,9 +124,8 @@ Once the workspace is running, click **Connect** to open JupyterLab.
 Open a new terminal and clone this repository:
 
 ```bash
-git clone https://github.com/lumi-ai-factory/kubeflow-instructions-notebooks.git
+git clone https://github.com/lumi-ai-factory/latu-mlops-tutorials.git
 ```
-**Note!** You might need to setup your Github credentials before cloning.
 
 ### 4. Run the Setup Notebooks
 
