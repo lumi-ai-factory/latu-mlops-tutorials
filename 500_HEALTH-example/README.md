@@ -2,7 +2,9 @@
 
 ## WIP warning!
 
-This directory contains work-in-progress version of Kubeflow pipeline to run [Health-example](https://github.com/henrimerilainen-csc/health_case/tree/main) by Henri Meriläinen. The `old-health-pipeline.py` is obsolete trial round with hard-coded parallelism and hand-crafted slurm-script and training script for each shard. It's not runnable as is, but I'll publish just for ~~fun~~ educational purposes.
+> 🚧 **Work in progress:** this section doesn't match the current LATU setup yet. Skip it for now.
+
+This directory contains a work-in-progress Kubeflow pipeline for the [Health example](https://github.com/henrimerilainen-csc/health_case/tree/main) by Henri Meriläinen. `old-health-pipeline.py` is an obsolete first attempt with hard-coded parallelism and hand-written Slurm and training scripts for each shard. It doesn't run as is and is kept for reference.
 
 ## Health-pipeline with Containerized Worfklows
 **WIP!** 
@@ -20,6 +22,6 @@ Please use Notebook `601_CWF_HealthNotebook.ipynb` to set everything up for pipe
 
 ## Tasks
 - [ ] Rename batch.sh to batch_template.sh and reflect into all places.
-- [ ] Test and fix FanIn (augment_task) to properly augment data from sharded jsons (currently it does empty "structured_notes" column instead of appending corresponding json content from output-directory - DAMN you free tier github copilot. I wish I could have Claude Code licence...)
+- [ ] Test and fix FanIn (augment_task) to properly augment data from sharded jsons (currently it does empty "structured_notes" column instead of appending corresponding json content from output-directory)
 - [ ] Implement CWF concept for Finetune phase
 - [ ] Go through whole pipeline to check and fix all the oddities!

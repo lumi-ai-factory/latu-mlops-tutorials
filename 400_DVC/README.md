@@ -1,5 +1,7 @@
 # Data version controlling
 
+> 🚧 **Work in progress:** this section doesn't match the current LATU setup yet. Skip it for now.
+
 ## Why Dataset Tracking Matters
 Dataset tracking is essential for reproducible machine learning and provides several key benefits:
 

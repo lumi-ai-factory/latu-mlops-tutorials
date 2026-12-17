@@ -1,4 +1,6 @@
 # Setting up environment for Advanced ERA5 examples
+
+> 🚧 **Work in progress:** this section doesn't match the current LATU setup yet. Skip it for now.
 To run Advanced ERA5 examples you mush get access to LUMI-K and set up some secrets. These are needed for our custom Remote Trainer runtime and running Kubeflow Pipelines (KFP).
 
 ### Create secrets for running custom training operator
