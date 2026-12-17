@@ -127,6 +127,8 @@ Choose the following in the steps of the form:
 
 Check your choices in **Summary** and click **Create**.
 
+**Note!** Members of a Kubeflow project can open each other's workspaces, and code in a workspace has the same rights in the project as a member: it can, for example, read every member's credential Secret. Add to a project only people you trust with your LUMI keys.
+
 ### 3. Clone the Repository
 
 Once the workspace is running, click **Connect** to open JupyterLab.
