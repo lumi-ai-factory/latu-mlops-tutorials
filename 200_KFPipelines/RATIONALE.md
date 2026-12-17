@@ -24,7 +24,7 @@ It leverages Kubeflow Pipelines for orchestration, progressing from unsupervised
 ### 🔎 Phase 4: Inference with KServe
 - **Model Serving**: The trained XGBoost model is deployed via KServe for real-time predictions on new ERA5 data.
 - **Integration**: Incoming data is preprocessed similarly, and the model outputs anomaly probabilities or binary classifications.
-- **Scalability**: KServe handles load balancing, auto-scaling, and monitoring for production use.
+- **Scope**: here KServe is only an example. It runs on CPUs, so it suits small models like this one (see the main README).
 
 ## Reason for Two-Phase Approach
 

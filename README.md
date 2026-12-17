@@ -20,48 +20,6 @@ You will learn how to:
 - 🤖 Deploy trained models for inference with KServe
 - 🧠 Use Aitta for additional inference use cases
 
-## 🗺️ Course Structure
-
-The course is divided into six sections. We recommend going through them in order.
-
-Sections 1 and 2 give you the necessary tools to get started with LATU and create your own runs.
-
-The remaining sections provide more insight and practical examples.
-
-### 📓 100 — Notebook-based workflow
-
-Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter notebooks in your Kubeflow workspace.
-
-You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via the custom Kubeflow Trainer runtime `remote`.
-
-### 🔄 200 — Kubeflow Pipelines
-
-Turn the individual workflow steps into reproducible Kubeflow Pipelines.
-
-The examples progress from a simple pipeline to a more advanced workflow with larger datasets, supervised learning, and KServe model deployment.
-
-**Note!** KServe is included only as an example. The Kubeflow cluster has no GPUs, so KServe runs on CPUs, which limits it to small models.
-
-###  🤖 300 — Aitta
-
-Explore CSC's Aitta inference services and use them for different AI and ML use cases.
-
-### 🤖 400 — DVC
-
-Learn how to version and manage datasets with DVC using LUMI-O as an S3-compatible storage backend.
-
-🚧🚧🚧 WiP:
-
-### 🚀 500 — HEALTH-example
-
-Explore an MLOps workflow based on the HEALTH use case, utilizing CSC's Containerized Workflows on LUMI.
-
-### 🔥 600 — Advanced ERA5
-
-Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset.
-
-🚧🚧🚧
-
 ## 📖 Terms
 
 | Term | Meaning |
@@ -74,16 +32,6 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 | **`remote` runtime** | Our Kubeflow Trainer runtime that runs training jobs on LUMI: it submits them to Slurm via FirecREST. |
 | **Credential Secret** | The FirecREST and LUMI-O keys a LUMI job runs with: the robot account's `lumi-robot` or your own `lumi-<you>`. |
 
-## 📜 Data and Licences
-
-The code is licensed under MIT ([LICENSE](LICENSE)); the ERA5 data it uses is not. The tutorials download a subset of ERA5 hourly data on single levels for 2025 (`t2m`, `d2m`, `u10`, `v10`, as CSV) from the public LUMI-O bucket `era5-public` and modify it further. ERA5 is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you share the data or data derived from it, keep this attribution:
-
-> Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
->
-> Copernicus Climate Change Service (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
->
-> Hersbach, H. et al. (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
-
 ## 🔧 Prerequisites
 
 **We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the LUMI project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
@@ -91,7 +39,7 @@ The code is licensed under MIT ([LICENSE](LICENSE)); the ERA5 data it uses is no
 Before starting the tutorials, make sure you have the following set up:
 
 - **LUMI access**: A LUMI user account with access to a LUMI project.
-- **Object storage**: Access to LUMI-O or another S3-compatible object storage.
+- **LUMI-O**, LUMI's object storage, for your data, scripts and MLflow artifacts:
   - [Access tokens for LUMI-O](https://docs.lumi-supercomputer.eu/storage/lumio/auth-lumidata-eu/)
 - **FirecREST**, which submits the jobs to LUMI:
   - **Robot account (recommended)**: [request a machine-to-machine robot account from CSC](https://docs.csc.fi/accounts/how-to-create-new-user-account/index.html#getting-a-machine-to-machine-robot-account) for your LUMI project. The FirecREST connection to LUMI needs both the robot account's **username and password**; CSC sends the password by SMS. The SSH keys mentioned on that page are not needed for FirecREST. One project member enters the username and password once in `00_Project_setup.ipynb`.
@@ -149,3 +97,45 @@ Run the setup notebooks:
 You can also use `01_Credentials.ipynb` to update your FirecREST token when the 24-hour token expires.
 
 ### 5. Fire up your engines and get learning! 🚀
+
+Go through the sections below in order, starting with `100_Notebook_ERA5-example`.
+
+## 🗺️ Course Structure
+
+The course has three sections. Go through them in order: 100 and 200 give you the tools to use LATU in your own work, and 300 adds a further example.
+
+### 📓 100 — Notebook-based workflow
+
+Start with the basics by building an end-to-end MLOps workflow step by step in Jupyter notebooks in your Kubeflow workspace.
+
+You will fetch and preprocess ERA5 data, store it in LUMI-O, and run training on LUMI using FirecREST via the custom Kubeflow Trainer runtime `remote`.
+
+### 🔄 200 — Kubeflow Pipelines
+
+Turn the individual workflow steps into reproducible Kubeflow Pipelines.
+
+The examples progress from a simple pipeline to a more advanced workflow with larger datasets, supervised learning, and KServe model deployment.
+
+**Note!** KServe is included only as an example. The Kubeflow cluster has no GPUs, so KServe runs on CPUs, which limits it to small models.
+
+### 🤖 300 — Aitta
+
+Explore CSC's Aitta inference services and use them for different AI and ML use cases. You need an Aitta access token from [aitta.csc.fi](https://aitta.csc.fi).
+
+### 🚧 Work in progress
+
+These sections don't match the current setup yet. Skip them for now.
+
+- **400 — DVC:** version and manage datasets with DVC, using LUMI-O as the storage backend.
+- **500 — HEALTH example:** an MLOps workflow based on the HEALTH use case, with CSC's Containerized Workflows on LUMI.
+- **600 — Advanced ERA5:** more advanced workflows built around the ERA5 dataset.
+
+## 📜 Data and Licences
+
+The code is licensed under MIT ([LICENSE](LICENSE)); the ERA5 data it uses is not. The tutorials download a subset of ERA5 hourly data on single levels for 2025 (`t2m`, `d2m`, `u10`, `v10`, as CSV) from the public LUMI-O bucket `era5-public` and modify it further. ERA5 is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you share the data or data derived from it, keep this attribution:
+
+> Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
+>
+> Copernicus Climate Change Service (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
+>
+> Hersbach, H. et al. (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
