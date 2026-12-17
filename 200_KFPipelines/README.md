@@ -3,6 +3,8 @@
 This folder contains two example Kubeflow pipelines, and a third one in progress, demonstrating end-to-end workflows for processing ERA5 weather data and training ML models on the LUMI supercomputer.
 For a more detailed explanation of the architecture of the pipelines, check `RATIONALE.md`.
 
+**Data:** ERA5 from the Copernicus Climate Change Service, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution and citation: "📜 Data and Licences" in the [main README](../README.md).
+
 ## 🚀 Getting Started
 
 Before running the pipelines, make sure you have completed the following prerequisites.

@@ -74,6 +74,16 @@ Explore more advanced ERA5 workflows and use cases built around the ERA5 dataset
 | **`remote` runtime** | Our Kubeflow Trainer runtime that runs training jobs on LUMI: it submits them to Slurm via FirecREST. |
 | **Credential Secret** | The FirecREST and LUMI-O keys a LUMI job runs with: the robot account's `lumi-robot` or your own `lumi-<you>`. |
 
+## 📜 Data and Licences
+
+The code is licensed under MIT ([LICENSE](LICENSE)); the ERA5 data it uses is not. The tutorials download a subset of ERA5 hourly data on single levels for 2025 (`t2m`, `d2m`, `u10`, `v10`, as CSV) from the public LUMI-O bucket `era5-public` and modify it further. ERA5 is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you share the data or data derived from it, keep this attribution:
+
+> Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
+>
+> Copernicus Climate Change Service (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
+>
+> Hersbach, H. et al. (2023): ERA5 hourly data on single levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), DOI: [10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) (Accessed on or before 23-Apr-2026)
+
 ## 🔧 Prerequisites
 
 **We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the LUMI project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
