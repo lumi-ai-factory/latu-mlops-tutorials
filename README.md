@@ -4,9 +4,29 @@ This course introduces LATU (LUMI AI Training & Use), the MLOps service of LUMI 
 
 The best part? You get all these tools working together in one place, in a simple and practical way!
 
+## 💡 Why LATU?
+
+Compared with logging in to LUMI and running `sbatch` yourself:
+
+- **No LUMI login:** you start LUMI jobs from notebooks and pipelines in Kubeflow. The `remote` runtime copies your scripts to LUMI, submits the Slurm job and follows it.
+- **Tracked runs:** every training run logs its parameters, metrics and model to your Kubeflow project's own MLflow, which the whole project can see.
+- **Repeatable workflows:** a Kubeflow pipeline chains data preparation, training on LUMI and model deployment, and you rerun it with new parameters.
+
+```mermaid
+flowchart LR
+    W["Workspace or pipeline<br/>in Kubeflow"] -- "data, scripts" --> O[("LUMI-O")]
+    W -- "starts a TrainJob" --> R["remote runtime"]
+    O -- "scripts" --> R
+    R -- "FirecREST" --> S["Slurm job on LUMI"]
+    O -- "data" --> S
+    S -- "results" --> O
+    S -- "metrics, model" --> M["MLflow<br/>in your Kubeflow project"]
+    M -- "model" --> K["KServe"]
+```
+
 ## 🎯 What You Will Learn
 
-The course follows a practical heatwave detection example:
+The course follows a practical example: a model that flags days of extreme weather, such as heatwaves, in ERA5 climate data. You will build this workflow:
 
 `ERA5 → Preprocessing → LUMI-O → Training on LUMI → MLflow → KServe`
 
@@ -26,27 +46,36 @@ You will learn how to:
 |---|---|
 | **LATU** | LUMI AI Training & Use, the LUMI AI Factory MLOps service this course is about: Kubeflow, MLflow, KServe and the `remote` runtime, set up to work together with LUMI and LUMI-O. |
 | **LUMI-K** | The Kubernetes platform of LUMI that LATU runs on. |
-| **Kubeflow project** | Your project in the Kubeflow Dashboard (`kf-...`). Each Kubeflow project has its own MLflow. |
+| **Kubeflow project** | Your project in the Kubeflow Dashboard (`kf-...`), a Kubernetes namespace on LUMI-K. Each Kubeflow project has its own MLflow. |
 | **LUMI project** | Your LUMI computing project (`project_<number>`). LUMI jobs use its billing units. |
 | **Workspace** | Your JupyterLab in the Kubeflow Dashboard, where you run these notebooks. |
+| **LUMI-O, bucket** | LUMI's S3-compatible object storage. Files are stored in buckets, which belong to the LUMI project. |
+| **Secret** | A Kubernetes object in your Kubeflow project that stores keys and passwords, so they are not in your notebooks. |
+| **FirecREST** | A web API to LUMI. LATU submits jobs to LUMI through it. |
+| **Robot account** | A CSC account of the LUMI project that is not a person. Jobs that run as it need no personal 24-hour token. |
+| **TrainJob** | A Kubeflow Trainer job. With the `remote` runtime, one TrainJob runs one Slurm job on LUMI. Its settings, such as the credential Secret, are annotations. |
+| **Pod** | A running container in your Kubeflow project, such as your workspace or a TrainJob. |
 | **`remote` runtime** | Our Kubeflow Trainer runtime that runs training jobs on LUMI: it submits them to Slurm via FirecREST. |
 | **Credential Secret** | The FirecREST and LUMI-O keys a LUMI job runs with: the robot account's `lumi-robot` or your own `lumi-<you>`. |
 
 ## 🔧 Prerequisites
 
-**We strongly recommend a robot account for LUMI access.** LUMI jobs then run as the LUMI project's robot account instead of with a personal token, and they keep working without renewing a 24-hour token.
+Get these before you start. You enter them in the setup notebooks.
 
-Before starting the tutorials, make sure you have the following set up:
+| What | Who | Where | Entered in |
+|---|---|---|---|
+| A CSC user account: you log in to the Kubeflow Dashboard with it | every member | [my.csc.fi](https://my.csc.fi) | the Kubeflow Dashboard |
+| A LUMI user account in a LUMI project with GPU billing units: the training jobs use the `small-g` partition | every member | [Getting started with LUMI](https://docs.lumi-supercomputer.eu/firststeps/getstarted/) | `00`, `01` |
+| A LUMI-O key pair for the project's MLflow | one member, once per project | [auth.lumidata.eu](https://auth.lumidata.eu) | `00_Project_setup` |
+| **Recommended:** a robot account's username and password | one member, once per project | [Ask CSC by email](https://docs.csc.fi/accounts/how-to-create-new-user-account/index.html#getting-a-machine-to-machine-robot-account); the password comes by SMS. FirecREST doesn't need the SSH keys that page mentions. | `00_Project_setup` |
+| A LUMI-O key pair for the robot account | one member, once per project | [auth.lumidata.eu](https://auth.lumidata.eu) | `00_Project_setup` |
+| Your own LUMI-O key pair | every member | [auth.lumidata.eu](https://auth.lumidata.eu) | `01_Credentials` |
+| A personal FirecREST token, only to run jobs as yourself; valid for 24 hours | members without the robot account | [my.csc.fi](https://my.csc.fi/firecrest-token) | `01_Credentials` |
+| An Aitta access token, only for section 300 | members who run it | [aitta.csc.fi](https://aitta.csc.fi) | section 300 |
 
-- **LUMI access**: A LUMI user account with access to a LUMI project.
-- **LUMI-O**, LUMI's object storage, for your data, scripts and MLflow artifacts:
-  - [Access tokens for LUMI-O](https://docs.lumi-supercomputer.eu/storage/lumio/auth-lumidata-eu/)
-- **FirecREST**, which submits the jobs to LUMI:
-  - **Robot account (recommended)**: [request a machine-to-machine robot account from CSC](https://docs.csc.fi/accounts/how-to-create-new-user-account/index.html#getting-a-machine-to-machine-robot-account) for your LUMI project. The FirecREST connection to LUMI needs both the robot account's **username and password**; CSC sends the password by SMS. The SSH keys mentioned on that page are not needed for FirecREST. One project member enters the username and password once in `00_Project_setup.ipynb`.
-  - **Without a robot account**: a personal [access token for FirecREST](https://my.csc.fi/firecrest-token). Tokens are valid for 24 hours and must be renewed manually. This is suitable for individual use or for testing.
-- **MLflow**: Each Kubeflow project has its own MLflow, available in the Kubeflow Dashboard under **MLflow**. It stores artifacts in LUMI-O with keys that one project member sets once in `00_Project_setup.ipynb`.
+**We strongly recommend the robot account.** LUMI jobs then run as the project's robot account and keep working without renewing a 24-hour token. Ask for it in time; until it arrives, run jobs with a personal FirecREST token.
 
-**Obtain and keep the required credentials for these services at hand.** You will enter them in the setup notebooks, `00_Project_setup.ipynb` (once per project) and `01_Credentials.ipynb`, where the environment is configured for the rest of the tutorials.
+LUMI-O keys belong to the LUMI project, so every key pair reaches all of its buckets. Separate key pairs let you renew or remove one without touching the others ([LUMI-O keys](https://docs.lumi-supercomputer.eu/storage/lumio/auth-lumidata-eu/)).
 
 ## 🚀 Ready to Start?
 
@@ -54,7 +83,7 @@ Once you have the required access, services, and credentials ready, you can set 
 
 ### 1. Create a Kubeflow Project
 
-Open the **[Kubeflow Dashboard](https://kf.apps.lumi-k.eu/)**, log in and go to:
+Open the **[Kubeflow Dashboard](https://kf.apps.lumi-k.eu/)**, log in with your CSC user account and go to:
 
 `Projects → + New Project`
 
